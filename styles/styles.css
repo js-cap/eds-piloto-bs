@@ -62,7 +62,8 @@
 
   /* layout */
   --content-max-width: 1140px;
-  --nav-height: 64px;
+  --nav-height: 80px;
+  --utilities-height: 40px;
 }
 
 /* type scale (BSDS web tokens, from 768px as in the library) */
@@ -80,12 +81,6 @@
     --heading-line-height-h4: 1.875rem;
     --heading-font-size-h5: 1.125rem;
     --heading-line-height-h5: 1.75rem;
-  }
-}
-
-@media (width >= 900px) {
-  :root {
-    --nav-height: 80px;
   }
 }
 
@@ -129,6 +124,13 @@ body.appear {
 
 header {
   height: var(--nav-height);
+}
+
+/* the utilities bar above the page header shows from 1200px */
+@media (width >= 1200px) {
+  header {
+    height: calc(var(--nav-height) + var(--utilities-height));
+  }
 }
 
 header .header,

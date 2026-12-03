@@ -54,3 +54,32 @@ export function createBsds(tag, props = {}) {
   Object.entries(props).forEach(([k, v]) => { el[k] = v; });
   return el;
 }
+
+const SOCIAL_ICONS = {
+  'facebook.com': 'icon-redes-facebook',
+  'youtube.com': 'icon-redes-youtube',
+  'linkedin.com': 'icon-redes-linkedin',
+  'instagram.com': 'icon-redes-instagram',
+  'tiktok.com': 'icon-redes-tiktok',
+  'kwai-video.com': 'icon-redes-kwai',
+  'x.com': 'icon-redes-x',
+  'twitter.com': 'icon-redes-x',
+  'threads.net': 'icon-redes-threads',
+  'whatsapp.com': 'icon-redes-whatsapp',
+};
+
+/**
+ * Returns the BSDS social icon for a link, if its host is a known network.
+ * @param {HTMLAnchorElement} a the link
+ * @returns {string|undefined} the icon name
+ */
+export function socialIcon(a) {
+  let host;
+  try {
+    host = new URL(a.href).hostname.replace(/^www\./, '');
+  } catch (e) {
+    return undefined;
+  }
+  const key = Object.keys(SOCIAL_ICONS).find((k) => host === k || host.endsWith(`.${k}`));
+  return key && SOCIAL_ICONS[key];
+}
