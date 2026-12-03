@@ -1,20 +1,186 @@
-footer {
+/* footer: institutional info and link groups on the BSDS tokens,
+   bsds-footer-basic as the bottom bar */
+footer .footer {
   background-color: var(--light-color);
-  font-size: var(--body-font-size-xs);
+  color: var(--text-color);
+  font-size: var(--caption-font-size);
+  line-height: var(--caption-line-height);
 }
 
-footer .footer > div {
-  margin: auto;
-  max-width: 1200px;
-  padding: 40px 24px 24px;
+footer .footer .footer-main {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-l) var(--space-m) var(--space-m);
+}
+
+footer .footer h2,
+footer .footer h3,
+footer .footer h4 {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--bold-font-family);
+  font-size: var(--body-font-size);
+  line-height: var(--body-line-height);
 }
 
 footer .footer p {
+  margin: 0 0 var(--space-xs);
+}
+
+footer .footer a {
+  color: var(--text-color);
+}
+
+footer .footer a:hover {
+  color: var(--link-color);
+}
+
+/* institutional info */
+footer .footer .footer-info {
+  display: grid;
+  gap: var(--space-m);
+  padding-bottom: var(--space-m);
+  border-bottom: 1px solid var(--bsds-color-border-divider, #e2e2e3);
+}
+
+/* back to top */
+footer .footer .footer-top-link {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-m);
+}
+
+footer .footer .footer-top-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  text-decoration: none;
+}
+
+footer .footer .footer-top-link bsds-icon {
+  --icon-size: 16px;
+}
+
+/* link groups: accordion on narrow screens */
+footer .footer .footer-group {
+  border-bottom: 1px solid var(--bsds-color-border-divider, #e2e2e3);
+}
+
+footer .footer .footer-group :is(h2, h3, h4) {
+  margin: 0;
+}
+
+footer .footer .footer-group-title {
+  display: none;
+}
+
+footer .footer .footer-group-toggle {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+footer .footer .footer-group-toggle::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+
+footer .footer .footer-group-toggle[aria-expanded='true']::after {
+  transform: rotate(-135deg);
+}
+
+footer .footer .footer-group-toggle:focus-visible {
+  outline: 2px solid var(--bsds-color-border-focus, #414244);
+  outline-offset: 2px;
+}
+
+footer .footer .footer-group-content {
+  display: none;
+  padding-bottom: var(--space-s);
+}
+
+footer .footer .footer-group-toggle[aria-expanded='true'] {
+  color: var(--link-color);
+}
+
+footer .footer .footer-group:has(.footer-group-toggle[aria-expanded='true']) .footer-group-content {
+  display: block;
+}
+
+footer .footer .footer-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+footer .footer .footer-group li {
+  padding: calc(var(--space-xs) / 2) 0;
+}
+
+footer .footer .footer-group a {
+  text-decoration: none;
+}
+
+footer .footer .footer-group a:hover {
+  text-decoration: underline;
+}
+
+/* bottom bar */
+footer .footer bsds-footer-basic {
+  display: block;
+  min-height: 50px;
+}
+
+footer .footer bsds-footer-basic [slot='copyright'] {
   margin: 0;
 }
 
 @media (width >= 900px) {
-  footer .footer > div {
-    padding: 40px 32px 24px;
+  footer .footer .footer-main {
+    padding: var(--space-xl) var(--space-m) var(--space-m);
+  }
+
+  footer .footer .footer-info {
+    grid-template-columns: repeat(3, 1fr);
+    padding-bottom: var(--space-l);
+  }
+
+  footer .footer .footer-links {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-l) var(--space-m);
+    padding-top: var(--space-l);
+  }
+
+  footer .footer .footer-group {
+    border-bottom: 0;
+  }
+
+  footer .footer .footer-group :is(h2, h3, h4) {
+    margin-bottom: var(--space-xs);
+  }
+
+  footer .footer .footer-group-title {
+    display: inline;
+  }
+
+  footer .footer .footer-group-toggle {
+    display: none;
+  }
+
+  footer .footer .footer-group-content,
+  footer .footer .footer-group:has(.footer-group-toggle[aria-expanded='true']) .footer-group-content {
+    display: block;
+    padding: 0;
   }
 }

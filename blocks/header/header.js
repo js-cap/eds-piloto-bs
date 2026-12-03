@@ -1,171 +1,220 @@
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
+import { loadBsds, createBsds, socialIcon } from '../../scripts/bsds.js';
 
-// media query match that indicates mobile/tablet width
-const isDesktop = window.matchMedia('(min-width: 900px)');
+/*
+ * Header block: bsds-page-header built from the navigation fragment (/nav).
+ * Fragment sections, in order:
+ *   1. brand: a link to the home page, optionally with the logo image
+ *   2. sections: a list; an item with a nested list opens a menu, and an item
+ *      of that list with its own nested list is a group of links
+ *   3. tools: links to external applications (search, login), each in its
+ *      own paragraph or list item; an icon may be set with :icon-name:
+ *   4. utilities (optional): the top bar, a list of links (an item with a
+ *      nested list opens a menu) and social network links
+ * Search and login are plain links: no application state lives in the page.
+ */
 
-function closeOnEscape(e) {
-  if (e.code === 'Escape') {
-    const nav = document.getElementById('nav');
-    const navSections = nav.querySelector('.nav-sections');
-    if (!navSections) return;
-    const navSectionExpanded = navSections.querySelector('[aria-expanded="true"]');
-    if (navSectionExpanded && isDesktop.matches) {
-      // eslint-disable-next-line no-use-before-define
-      toggleAllNavSections(navSections);
-      navSectionExpanded.focus();
-    } else if (!isDesktop.matches) {
-      // eslint-disable-next-line no-use-before-define
-      toggleMenu(nav, navSections);
-      nav.querySelector('button').focus();
-    }
-  }
-}
+const DEFAULT_LOGO = '/icons/logo-bradesco-seguros.svg';
 
-function closeOnFocusLost(e) {
-  const nav = e.currentTarget;
-  if (!nav.contains(e.relatedTarget)) {
-    const navSections = nav.querySelector('.nav-sections');
-    if (!navSections) return;
-    const navSectionExpanded = navSections.querySelector('[aria-expanded="true"]');
-    if (navSectionExpanded && isDesktop.matches) {
-      // eslint-disable-next-line no-use-before-define
-      toggleAllNavSections(navSections, false);
-    } else if (!isDesktop.matches) {
-      // eslint-disable-next-line no-use-before-define
-      toggleMenu(nav, navSections, false);
-    }
-  }
-}
-
-function openOnKeydown(e) {
-  const focused = document.activeElement;
-  const isNavDrop = focused.className === 'nav-drop';
-  if (isNavDrop && (e.code === 'Enter' || e.code === 'Space')) {
-    const dropExpanded = focused.getAttribute('aria-expanded') === 'true';
-    // eslint-disable-next-line no-use-before-define
-    toggleAllNavSections(focused.closest('.nav-sections'));
-    focused.setAttribute('aria-expanded', dropExpanded ? 'false' : 'true');
-  }
-}
-
-function focusNavSection() {
-  document.activeElement.addEventListener('keydown', openOnKeydown);
+/**
+ * Text of a list item without its nested list.
+ * @param {HTMLLIElement} li the list item
+ * @returns {string}
+ */
+function itemLabel(li) {
+  const a = li.querySelector(':scope > a, :scope > p > a');
+  if (a) return a.textContent.trim();
+  const clone = li.cloneNode(true);
+  clone.querySelectorAll('ul, ol').forEach((l) => l.remove());
+  return clone.textContent.trim();
 }
 
 /**
- * Toggles all nav sections
- * @param {Element} sections The container element
- * @param {Boolean} expanded Whether the element should be expanded or collapsed
+ * Link properties of a list item, for the BSDS navigation components.
+ * @param {HTMLLIElement} li the list item
+ * @param {string} value unique value of the item
+ * @returns {object}
  */
-function toggleAllNavSections(sections, expanded = false) {
-  if (!sections) return;
-  sections.querySelectorAll('.nav-sections .default-content-wrapper > ul > li').forEach((section) => {
-    section.setAttribute('aria-expanded', expanded);
+function itemLink(li, value) {
+  const item = { label: itemLabel(li), value };
+  const a = li.querySelector(':scope > a, :scope > p > a');
+  if (a) {
+    item.href = a.href;
+    if (a.target) item.target = a.target;
+    if (a.target === '_blank') item.rel = 'noopener noreferrer';
+  }
+  return item;
+}
+
+const subList = (li) => li.querySelector(':scope > ul, :scope > ol');
+
+/**
+ * Converts the authored menu list into the `links` property of
+ * bsds-page-header: top items, groups (accordions) and links.
+ * @param {Element} list the top-level list
+ * @param {string} prefix prefix of item values
+ * @returns {object[]}
+ */
+export function parseMenu(list, prefix = 'nav') {
+  if (!list) return [];
+  return [...list.children].map((li, i) => {
+    const item = itemLink(li, `${prefix}-${i}`);
+    const groups = subList(li);
+    if (!groups) return item;
+    item.config = [...groups.children].map((gli, j) => {
+      const group = itemLink(gli, `${prefix}-${i}-${j}`);
+      const links = subList(gli);
+      if (!links) return group;
+      group.isBold = true;
+      group.sub = [...links.children].map((lli, k) => itemLink(lli, `${prefix}-${i}-${j}-${k}`));
+      return group;
+    });
+    delete item.href;
+    return item;
   });
 }
 
 /**
- * Toggles the entire nav
- * @param {Element} nav The container element
- * @param {Element} navSections The nav sections within the container element
- * @param {*} forceExpanded Optional param to force nav expand behavior when not null
+ * Builds the logo property from the brand section.
+ * @param {Element} section the brand section
+ * @returns {object}
  */
-function toggleMenu(nav, navSections, forceExpanded = null) {
-  const expanded = forceExpanded !== null ? !forceExpanded : nav.getAttribute('aria-expanded') === 'true';
-  const button = nav.querySelector('.nav-hamburger button');
-  document.body.style.overflowY = (expanded || isDesktop.matches) ? '' : 'hidden';
-  nav.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-  toggleAllNavSections(navSections, expanded || isDesktop.matches ? 'false' : 'true');
-  button.setAttribute('aria-label', expanded ? 'Open navigation' : 'Close navigation');
-  // enable nav dropdown keyboard accessibility
-  if (navSections) {
-    const navDrops = navSections.querySelectorAll('.nav-drop');
-    if (isDesktop.matches) {
-      navDrops.forEach((drop) => {
-        if (!drop.hasAttribute('tabindex')) {
-          drop.setAttribute('tabindex', 0);
-          drop.addEventListener('focus', focusNavSection);
-        }
-      });
-    } else {
-      navDrops.forEach((drop) => {
-        drop.removeAttribute('tabindex');
-        drop.removeEventListener('focus', focusNavSection);
-      });
-    }
-  }
-
-  // enable menu collapse on escape keypress
-  if (!expanded || isDesktop.matches) {
-    // collapse menu on escape press
-    window.addEventListener('keydown', closeOnEscape);
-    // collapse menu on focus lost
-    nav.addEventListener('focusout', closeOnFocusLost);
-  } else {
-    window.removeEventListener('keydown', closeOnEscape);
-    nav.removeEventListener('focusout', closeOnFocusLost);
-  }
+function buildLogo(section) {
+  const a = section?.querySelector('a');
+  const img = section?.querySelector('img');
+  return {
+    img: img?.src || `${window.hlx.codeBasePath}${DEFAULT_LOGO}`,
+    alt: img?.alt || a?.textContent.trim() || 'Bradesco Seguros',
+    href: a?.href || '/',
+  };
 }
 
 /**
- * loads and decorates the header, mainly the nav
+ * Builds the tool links (search, login) slotted into the header actions.
+ * @param {Element} section the tools section
+ * @returns {HTMLElement|null}
+ */
+function buildTools(section) {
+  const links = [...(section?.querySelectorAll('a') || [])];
+  if (!links.length) return null;
+  const tools = document.createElement('div');
+  tools.className = 'header-tools';
+  tools.slot = 'buttons';
+  links.forEach((a) => {
+    const iconSpan = a.querySelector('span.icon');
+    const iconName = iconSpan && [...iconSpan.classList].find((c) => c.startsWith('icon-') && c !== 'icon');
+    iconSpan?.remove();
+    const label = a.textContent.trim();
+    const link = document.createElement('a');
+    link.className = 'header-tool';
+    link.href = a.href;
+    if (a.target) link.target = a.target;
+    if (iconName) {
+      // :nav-busca: gives icon-nav-busca, the BSDS name; :icon-nav-busca: works too
+      link.dataset.icon = iconName.startsWith('icon-icon-') ? iconName.substring(5) : iconName;
+      const icon = createBsds('bsds-icon', { icon: link.dataset.icon });
+      icon.setAttribute('aria-hidden', 'true');
+      link.append(icon);
+    }
+    const text = document.createElement('span');
+    text.className = 'header-tool-label';
+    text.textContent = label;
+    link.append(text);
+    tools.append(link);
+  });
+  return tools;
+}
+
+/**
+ * Builds the top utilities bar: links, menus (bsds-link-dropdown) and
+ * social network icons.
+ * @param {Element} section the utilities section
+ * @returns {HTMLElement}
+ */
+function buildUtilities(section) {
+  const bar = document.createElement('div');
+  bar.className = 'header-utilities';
+  const inner = document.createElement('div');
+  inner.className = 'header-utilities-inner';
+  bar.append(inner);
+
+  const links = document.createElement('ul');
+  links.className = 'header-utilities-links';
+  const social = document.createElement('ul');
+  social.className = 'header-utilities-social';
+
+  // the bar is always rendered (empty without the section): its height is
+  // reserved in styles.css before the block loads
+  if (!section) return bar;
+  const list = section.querySelector('ul, ol');
+  parseMenu(list, 'util').forEach((item) => {
+    const li = document.createElement('li');
+    if (item.config) {
+      const dropdown = createBsds('bsds-link-dropdown', { config: item.config, value: item.value });
+      dropdown.textContent = item.label;
+      li.append(dropdown);
+    } else if (item.href) {
+      const a = document.createElement('a');
+      a.href = item.href;
+      a.textContent = item.label;
+      li.append(a);
+    }
+    links.append(li);
+  });
+
+  section.querySelectorAll('a').forEach((a) => {
+    const icon = socialIcon(a);
+    if (!icon || (list && list.contains(a))) return;
+    const li = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = a.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', a.textContent.trim() || a.title || icon.replace('icon-redes-', ''));
+    const i = createBsds('bsds-icon', { icon });
+    i.setAttribute('aria-hidden', 'true');
+    link.append(i);
+    li.append(link);
+    social.append(li);
+  });
+
+  if (links.children.length) inner.append(links);
+  if (social.children.length) inner.append(social);
+  return bar;
+}
+
+/**
+ * loads and decorates the header
  * @param {Element} block The header block element
  */
 export default async function decorate(block) {
-  // load nav as fragment
   const navMeta = getMetadata('nav');
   const navPath = navMeta ? new URL(navMeta, window.location).pathname : '/nav';
-  const fragment = await loadFragment(navPath);
+  const [fragment] = await Promise.all([loadFragment(navPath), loadBsds()]);
+  if (!fragment) return;
 
-  // decorate nav DOM
-  block.textContent = '';
-  const nav = document.createElement('nav');
-  nav.id = 'nav';
-  while (fragment.firstElementChild) nav.append(fragment.firstElementChild);
+  const sections = [...fragment.querySelectorAll(':scope > .section')];
+  const [brand, nav, toolsSection, utilitiesSection] = sections;
 
-  const classes = ['brand', 'sections', 'tools'];
-  classes.forEach((c, i) => {
-    const section = nav.children[i];
-    if (section) section.classList.add(`nav-${c}`);
+  const tools = buildTools(toolsSection);
+  const header = createBsds('bsds-page-header', {
+    logo: buildLogo(brand),
+    links: parseMenu(nav?.querySelector('ul, ol')),
+    menuAction: 'overlay',
+    // the component renders its `buttons` slot only when this list is set;
+    // the slotted links replace the default (icon-only, event-based) buttons
+    buttons: tools ? [...tools.children].map((a) => ({
+      icon: a.dataset.icon, ariaLabel: a.textContent.trim(), href: a.href,
+    })) : [],
   });
+  if (tools) header.append(tools);
 
-  const navBrand = nav.querySelector('.nav-brand');
-  const brandLink = navBrand.querySelector('.button');
-  if (brandLink) {
-    brandLink.className = '';
-    brandLink.closest('.button-container').className = '';
-  }
+  const utilities = buildUtilities(utilitiesSection);
+  block.replaceChildren(utilities, header);
 
-  const navSections = nav.querySelector('.nav-sections');
-  if (navSections) {
-    navSections.querySelectorAll(':scope .default-content-wrapper > ul > li').forEach((navSection) => {
-      if (navSection.querySelector('ul')) navSection.classList.add('nav-drop');
-      navSection.addEventListener('click', () => {
-        if (isDesktop.matches) {
-          const expanded = navSection.getAttribute('aria-expanded') === 'true';
-          toggleAllNavSections(navSections);
-          navSection.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-        }
-      });
-    });
-  }
-
-  // hamburger for mobile
-  const hamburger = document.createElement('div');
-  hamburger.classList.add('nav-hamburger');
-  hamburger.innerHTML = `<button type="button" aria-controls="nav" aria-label="Open navigation">
-      <span class="nav-hamburger-icon"></span>
-    </button>`;
-  hamburger.addEventListener('click', () => toggleMenu(nav, navSections));
-  nav.prepend(hamburger);
-  nav.setAttribute('aria-expanded', 'false');
-  // prevent mobile nav behavior on window resize
-  toggleMenu(nav, navSections, isDesktop.matches);
-  isDesktop.addEventListener('change', () => toggleMenu(nav, navSections, isDesktop.matches));
-
-  const navWrapper = document.createElement('div');
-  navWrapper.className = 'nav-wrapper';
-  navWrapper.append(nav);
-  block.append(navWrapper);
+  // reveal the block only once the components have rendered
+  const rendered = [header, ...block.querySelectorAll('bsds-link-dropdown')]
+    .map((el) => el.componentOnReady?.());
+  await Promise.all(rendered);
 }
