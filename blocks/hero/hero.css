@@ -1,37 +1,24 @@
+/* hero: bsds-banner, full width */
 .hero-container .hero-wrapper {
   max-width: unset;
   padding: 0;
 }
 
+/* BSDS adaptation (level 2): grid width token so the banner text lines up with the page content */
 .hero {
-  position: relative;
-  padding: 40px 24px;
-  min-height: 300px;
+  --bsds-grid-width-xxl: var(--content-max-width);
 }
 
-.hero h1 {
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
-  color: var(--background-color);
+/* before the component is defined: its minimum heights and the brand color (no CLS) */
+.hero bsds-banner:not(:defined) {
+  display: block;
+  min-height: 360px;
+  background-color: var(--primary-color);
+  color: var(--bsds-color-text-alternative-fixed, #fff);
 }
 
-.hero picture {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  object-fit: cover;
-  box-sizing: border-box;
-}
-
-.hero img {
-  object-fit: cover;
-  width: 100%;
-  height: 100%;
-}
-
-@media (width >= 900px) {
-  .hero {
-    padding: 40px 32px;
+@media (width >= 992px) {
+  .hero bsds-banner:not(:defined) {
+    min-height: 382px;
   }
 }

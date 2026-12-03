@@ -21,6 +21,13 @@
           "name": "keywords",
           "multi": true,
           "label": "Keywords"
+        },
+        {
+          "component": "boolean",
+          "valueType": "boolean",
+          "name": "breadcrumb",
+          "label": "Exibir trilha de navegação",
+          "description": "Mostra a trilha (Início > ... > página) abaixo do cabeçalho"
         }
       ]
     }

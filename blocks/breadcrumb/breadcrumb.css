@@ -1,0 +1,4 @@
+/* breadcrumb: bsds-breadcrumbs below the page header (header block) */
+.breadcrumb {
+  min-height: var(--breadcrumb-height);
+}

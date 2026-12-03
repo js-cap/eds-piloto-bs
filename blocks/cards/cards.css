@@ -1,27 +1,167 @@
+/* cards: grid of bsds-card / bsds-image-card, layout per variant */
 .cards > ul {
-  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-m);
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(257px, 1fr));
-  gap: 24px;
+  list-style: none;
 }
 
 .cards > ul > li {
-  border: 1px solid #dadada;
-  background-color: var(--background-color);
+  display: flex;
+  min-width: 0;
 }
 
-.cards .cards-card-body {
-  margin: 16px;
+/* narrow screens: cards (except the mosaic) in a horizontal scroll row */
+.cards:not(.mosaico) > ul {
+  grid-template-columns: none;
+  grid-auto-columns: 78%;
+  grid-auto-flow: column;
+  gap: var(--space-s);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--space-s);
+  margin-inline: calc(-1 * var(--space-s));
+  padding: var(--space-xs) var(--space-s) var(--space-s);
 }
 
-.cards .cards-card-image {
-  line-height: 0;
+.cards:not(.mosaico) > ul > li {
+  scroll-snap-align: start;
 }
 
-.cards > ul > li img {
+.cards bsds-card,
+.cards bsds-image-card {
   width: 100%;
-  aspect-ratio: 4 / 3;
+}
+
+.cards h3 {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--bold-font-family);
+  font-size: var(--heading-font-size-h5);
+  line-height: var(--heading-line-height-h5);
+}
+
+.cards bsds-card-content p {
+  margin: 0 0 var(--space-s);
+  color: var(--text-color);
+}
+
+/* default and logo variants: media on top, link after the text */
+.cards .cards-card-image {
+  aspect-ratio: 260 / 120;
+  overflow: hidden;
+}
+
+.cards .cards-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+}
+
+.cards bsds-link bsds-icon {
+  --icon-size: 16px;
+
+  vertical-align: middle;
+}
+
+.cards.logotipo .cards-card-image {
+  aspect-ratio: auto;
+  height: 112px;
+  padding: var(--space-s);
+}
+
+.cards.logotipo .cards-card-image img {
+  object-fit: contain;
+}
+
+/* product variant: icon, title, text and a button aligned to the end */
+.cards.produto bsds-card-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.cards.produto bsds-card-content > bsds-icon {
+  --icon-size: 40px;
+
+  margin-bottom: var(--space-xs);
+}
+
+.cards.produto bsds-card-content bsds-button {
+  align-self: flex-end;
+  margin-top: auto;
+}
+
+/* mosaic variant: image cards with a fixed height */
+.cards.mosaico bsds-image-card {
+  min-height: 232px;
+}
+
+/* BSDS adaptation (level 2): dark gradient through the documented `card` part,
+   so the white text stays readable on light images (the image stays inline) */
+.cards.mosaico bsds-image-card::part(card) {
+  box-shadow: inset 0 -180px 120px -60px rgb(0 0 0 / 70%);
+}
+
+@media (width >= 600px) {
+  .cards > ul,
+  .cards:not(.mosaico) > ul {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-flow: row;
+    overflow-x: visible;
+    margin-inline: 0;
+    padding: 0;
+  }
+}
+
+@media (width >= 900px) {
+  .cards:not(.mosaico) > ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .cards.logotipo > ul {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .cards.produto > ul {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--space-s);
+  }
+
+  /* mosaic: equal columns, one per card */
+  .cards.mosaico > ul {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--space-xs);
+  }
+
+  .cards.mosaico bsds-image-card {
+    min-height: 310px;
+  }
+
+  /* mosaic of five: the irregular grid of the current home page */
+  .cards.mosaico:not(.linha) > ul[data-count='5'] {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 310px);
+  }
+
+  .cards.mosaico:not(.linha) > ul[data-count='5'] > li:nth-child(1) {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  .cards.mosaico:not(.linha) > ul[data-count='5'] > li:nth-child(3) {
+    grid-area: 1 / 3 / 2 / 5;
+  }
+
+  .cards.mosaico:not(.linha) > ul[data-count='5'] > li:nth-child(4) {
+    grid-area: 2 / 2 / 3 / 4;
+  }
+}
+
+@media (width >= 1200px) {
+  .cards.produto > ul {
+    grid-template-columns: repeat(5, 1fr);
+  }
 }

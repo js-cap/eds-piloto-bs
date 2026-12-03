@@ -1,4 +1,6 @@
-import { getMetadata } from '../../scripts/aem.js';
+import {
+  getMetadata, buildBlock, decorateBlock, loadBlock,
+} from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
 import { loadBsds, createBsds, socialIcon } from '../../scripts/bsds.js';
 
@@ -99,6 +101,8 @@ function buildLogo(section) {
  * @returns {HTMLAnchorElement}
  */
 function buildSlottedLogo(logo) {
+  // BSDS adaptation (level 3): own logo link in the `logo` slot, sized by the block
+  // (the component draws it 24px high)
   const a = document.createElement('a');
   a.slot = 'logo';
   a.className = 'header-logo';
@@ -122,6 +126,7 @@ function buildTools(section) {
   if (!links.length) return null;
   const tools = document.createElement('div');
   tools.className = 'header-tools';
+  // BSDS adaptation (level 3): search and login as labelled links in the `buttons` slot
   tools.slot = 'buttons';
   links.forEach((a) => {
     const iconSpan = a.querySelector('span.icon');
@@ -155,6 +160,8 @@ function buildTools(section) {
  * @returns {HTMLElement}
  */
 function buildUtilities(section) {
+  // BSDS adaptation (level 4): utilities bar has no BSDS component; own markup on tokens,
+  // with bsds-link-dropdown (menus) and bsds-icon (social networks) configured inside (level 1)
   const bar = document.createElement('div');
   bar.className = 'header-utilities';
   const inner = document.createElement('div');
@@ -221,6 +228,7 @@ export default async function decorate(block) {
 
   const tools = buildTools(toolsSection);
   const logo = buildLogo(brand);
+  // BSDS adaptation (level 1): menu, groups and links as `links` (config/sub); overlay mobile menu
   const header = createBsds('bsds-page-header', {
     logo,
     links: parseMenu(nav?.querySelector('ul, ol')),
@@ -237,7 +245,18 @@ export default async function decorate(block) {
   const utilities = buildUtilities(utilitiesSection);
   block.replaceChildren(utilities, header);
 
-  // reveal the block only once the components have rendered
+  // breadcrumb below the page header, on pages that ask for it (height reserved in styles.css)
+  if (getMetadata('breadcrumb') === 'true') {
+    const breadcrumb = buildBlock('breadcrumb', '');
+    const wrapper = document.createElement('div');
+    wrapper.append(breadcrumb);
+    block.append(wrapper);
+    decorateBlock(breadcrumb);
+    await loadBlock(breadcrumb);
+  }
+
+  // BSDS adaptation (level 3): header height reserved in styles.css; block shown
+  // after componentOnReady (no CLS)
   const rendered = [header, ...block.querySelectorAll('bsds-link-dropdown')]
     .map((el) => el.componentOnReady?.());
   await Promise.all(rendered);

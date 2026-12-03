@@ -45,6 +45,7 @@ function plainLinks(el) {
  */
 const unwrapHeading = (el) => (el.localName === 'bsds-section-heading' ? el.firstElementChild : el);
 
+// BSDS adaptation (level 4): institutional info has no BSDS component; own markup on tokens
 function buildInfo(section) {
   const info = document.createElement('div');
   info.className = 'footer-info';
@@ -58,6 +59,8 @@ function buildInfo(section) {
   return info.children.length ? info : null;
 }
 
+// BSDS adaptation (level 4): link columns have no BSDS component; own markup on tokens
+// (accordion below 900px)
 function buildLinks(section) {
   const nav = document.createElement('nav');
   nav.className = 'footer-links';
@@ -113,10 +116,12 @@ function buildBottom(section) {
       links.push({ href: a.href, label, target: a.target || undefined });
     }
   });
+  // BSDS adaptation (level 1): legal and social links as the `content` property
   const footer = createBsds('bsds-footer-basic', { content: { links, social } });
   const copyright = [...section.querySelectorAll('p')].find((p) => !p.querySelector('a'));
   if (copyright) {
     const slot = document.createElement('p');
+    // BSDS adaptation (level 3): copyright paragraph in the `copyright` slot
     slot.slot = 'copyright';
     slot.innerHTML = copyright.innerHTML;
     footer.append(slot);
@@ -124,6 +129,7 @@ function buildBottom(section) {
   return footer;
 }
 
+// BSDS adaptation (level 4): back-to-top link has no BSDS component; own link with bsds-icon
 function buildBackToTop() {
   const wrapper = document.createElement('div');
   wrapper.className = 'footer-top-link';

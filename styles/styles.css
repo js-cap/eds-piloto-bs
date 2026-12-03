@@ -64,6 +64,7 @@
   --content-max-width: 1140px;
   --nav-height: 80px;
   --utilities-height: 40px;
+  --breadcrumb-height: 48px;
 }
 
 /* type scale (BSDS web tokens, from 768px as in the library) */
@@ -130,6 +131,17 @@ header {
 @media (width >= 1200px) {
   header {
     height: calc(var(--nav-height) + var(--utilities-height));
+  }
+}
+
+/* breadcrumb below the page header (page metadata breadcrumb=true) */
+body.breadcrumb-enabled header {
+  height: calc(var(--nav-height) + var(--breadcrumb-height));
+}
+
+@media (width >= 1200px) {
+  body.breadcrumb-enabled header {
+    height: calc(var(--nav-height) + var(--utilities-height) + var(--breadcrumb-height));
   }
 }
 
@@ -235,7 +247,11 @@ a:hover {
   color: var(--link-hover-color);
 }
 
-/* buttons (bsds-button look: solid, outline, link) */
+/*
+ * buttons (bsds-button look: solid, outline, link)
+ * BSDS adaptation (level 4): default-content links styled as buttons on tokens
+ * (no component in authored text)
+ */
 p.button-wrapper {
   margin: var(--space-s) 0;
 }
@@ -350,6 +366,7 @@ bsds-section-heading:has(> h3) {
   min-height: var(--heading-line-height-h3);
 }
 
+/* BSDS adaptation (level 3): bar drawn on the light-DOM heading until the component is defined (no CLS) */
 bsds-section-heading:not(:defined) > :is(h1, h2, h3, h4, h5) {
   position: relative;
   padding-left: 21px;

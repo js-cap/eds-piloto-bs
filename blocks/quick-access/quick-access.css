@@ -1,0 +1,12 @@
+/* quick access: bsds-quick-access, full width */
+.quick-access-container .quick-access-wrapper {
+  max-width: unset;
+  padding: 0;
+}
+
+.quick-access bsds-quick-access {
+  display: block;
+
+  /* height of one row of items (desktop) or of the closed accordion, before hydration */
+  min-height: 56px;
+}

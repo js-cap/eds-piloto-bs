@@ -9,6 +9,7 @@ import {
   loadSection,
   loadSections,
   loadCSS,
+  getMetadata,
 } from './aem.js';
 import { loadBsds, loadBsdsStyles } from './bsds.js';
 
@@ -116,6 +117,7 @@ export function decorateButtons(main) {
  * in bsds-section-heading, the BSDS heading with the red bar.
  * @param {Element} main The main container element
  */
+// BSDS adaptation (level 3): authored h2 placed in the bsds-section-heading slot
 export function decorateSectionHeadings(main) {
   main.querySelectorAll('.default-content-wrapper > h2').forEach((h) => {
     if (h.parentElement.localName === 'bsds-section-heading') return;
@@ -147,6 +149,8 @@ export function decorateMain(main) {
 async function loadEager(doc) {
   document.documentElement.lang = 'pt-BR';
   decorateTemplateAndTheme();
+  // reserve the breadcrumb height before the header loads (no CLS)
+  if (getMetadata('breadcrumb') === 'true') document.body.classList.add('breadcrumb-enabled');
   const main = doc.querySelector('main');
   if (main) {
     decorateMain(main);
