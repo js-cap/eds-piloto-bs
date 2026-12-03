@@ -110,6 +110,7 @@
 }
 
 /*
+ * BSDS adaptation (level 2): html height back to auto over the BSDS global rule
  * the BSDS stylesheet sets html { height: 100% }; the Universal Editor sizes
  * its canvas iframe to the document height, so html must follow the content
  * (more specific than the BSDS rule, which loads later)
