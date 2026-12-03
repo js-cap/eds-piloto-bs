@@ -91,6 +91,28 @@ function buildLogo(section) {
 }
 
 /**
+ * Builds the slotted logo link. The component draws its own logo at 24px
+ * high in its shadow root; the slot lets the site size it (60px, 40px on
+ * narrow screens, as on the current site). The overlay menu keeps the
+ * component logo from the `logo` property.
+ * @param {object} logo the logo property
+ * @returns {HTMLAnchorElement}
+ */
+function buildSlottedLogo(logo) {
+  const a = document.createElement('a');
+  a.slot = 'logo';
+  a.className = 'header-logo';
+  a.href = logo.href;
+  const img = document.createElement('img');
+  img.src = logo.img;
+  img.alt = logo.alt;
+  img.width = 220;
+  img.height = 60;
+  a.append(img);
+  return a;
+}
+
+/**
  * Builds the tool links (search, login) slotted into the header actions.
  * @param {Element} section the tools section
  * @returns {HTMLElement|null}
@@ -198,8 +220,9 @@ export default async function decorate(block) {
   const [brand, nav, toolsSection, utilitiesSection] = sections;
 
   const tools = buildTools(toolsSection);
+  const logo = buildLogo(brand);
   const header = createBsds('bsds-page-header', {
-    logo: buildLogo(brand),
+    logo,
     links: parseMenu(nav?.querySelector('ul, ol')),
     menuAction: 'overlay',
     // the component renders its `buttons` slot only when this list is set;
@@ -208,6 +231,7 @@ export default async function decorate(block) {
       icon: a.dataset.icon, ariaLabel: a.textContent.trim(), href: a.href,
     })) : [],
   });
+  header.append(buildSlottedLogo(logo));
   if (tools) header.append(tools);
 
   const utilities = buildUtilities(utilitiesSection);

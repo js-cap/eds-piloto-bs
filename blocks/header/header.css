@@ -9,6 +9,32 @@ header .header bsds-page-header {
   min-height: var(--nav-height);
 }
 
+/* logo slotted into the page header: 40px high, 60px from 900px */
+header .header .header-logo {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: var(--radius-xs);
+}
+
+header .header .header-logo img {
+  display: block;
+  width: auto;
+  max-width: 220px;
+  height: 40px;
+  object-fit: contain;
+}
+
+header .header .header-logo:focus-visible {
+  outline: 2px solid var(--bsds-color-border-focus, #414244);
+  outline-offset: 2px;
+}
+
+@media (width >= 900px) {
+  header .header .header-logo img {
+    height: 60px;
+  }
+}
+
 /* tools (search, login) slotted into the page header actions */
 header .header .header-tools {
   display: flex;
