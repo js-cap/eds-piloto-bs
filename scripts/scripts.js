@@ -10,6 +10,7 @@ import {
   loadSections,
   loadCSS,
 } from './aem.js';
+import { loadBsds, loadBsdsStyles } from './bsds.js';
 
 /**
  * Moves all the attributes from a given elmenet to another given element.
@@ -46,10 +47,11 @@ export function moveInstrumentation(from, to) {
 }
 
 /**
- * load fonts.css and set a session storage flag
+ * load the BSDS stylesheet (Bradesco Sans font faces and tokens)
+ * and set a session storage flag
  */
 async function loadFonts() {
-  await loadCSS(`${window.hlx.codeBasePath}/styles/fonts.css`);
+  await loadBsdsStyles();
   try {
     if (!window.location.hostname.includes('localhost')) sessionStorage.setItem('fonts-loaded', 'true');
   } catch (e) {
@@ -110,6 +112,21 @@ export function decorateButtons(main) {
 }
 
 /**
+ * Wraps the section headings of default content (h2 outside blocks)
+ * in bsds-section-heading, the BSDS heading with the red bar.
+ * @param {Element} main The main container element
+ */
+export function decorateSectionHeadings(main) {
+  main.querySelectorAll('.default-content-wrapper > h2').forEach((h) => {
+    if (h.parentElement.localName === 'bsds-section-heading') return;
+    const heading = document.createElement('bsds-section-heading');
+    heading.setAttribute('color', 'primary');
+    h.replaceWith(heading);
+    heading.append(h);
+  });
+}
+
+/**
  * Decorates the main element.
  * @param {Element} main The main element
  */
@@ -120,6 +137,7 @@ export function decorateMain(main) {
   decorateSections(main);
   decorateBlocks(main);
   decorateButtons(main);
+  decorateSectionHeadings(main);
 }
 
 /**
@@ -127,7 +145,7 @@ export function decorateMain(main) {
  * @param {Element} doc The container element
  */
 async function loadEager(doc) {
-  document.documentElement.lang = 'en';
+  document.documentElement.lang = 'pt-BR';
   decorateTemplateAndTheme();
   const main = doc.querySelector('main');
   if (main) {
@@ -137,7 +155,7 @@ async function loadEager(doc) {
   }
 
   try {
-    /* if desktop (proxy for fast connection) or fonts already loaded, load fonts.css */
+    /* if desktop (proxy for fast connection) or fonts already loaded, load the BSDS styles */
     if (window.innerWidth >= 900 || sessionStorage.getItem('fonts-loaded')) {
       loadFonts();
     }
@@ -164,6 +182,8 @@ async function loadLazy(doc) {
 
   loadCSS(`${window.hlx.codeBasePath}/styles/lazy-styles.css`);
   loadFonts();
+  // register the BSDS components used in default content (blocks load them on their own)
+  if (main.querySelector('bsds-section-heading')) loadBsds();
 }
 
 /**

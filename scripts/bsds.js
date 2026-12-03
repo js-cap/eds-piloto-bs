@@ -13,7 +13,19 @@ const VENDOR_ORIGIN = 'https://vendor--eds-piloto-bs--js-cap.aem.live';
 
 const base = () => `${VENDOR_ORIGIN}/vendor/bsds/${BSDS_VERSION}`;
 
-let loading;
+let styles;
+let components;
+
+/**
+ * Loads the BSDS stylesheet once: tokens (--bsds-*), Bradesco Sans font faces
+ * and the library's global rules. styles/styles.css falls back to the same
+ * values, so this can load after LCP.
+ * @returns {Promise<void>}
+ */
+export function loadBsdsStyles() {
+  if (!styles) styles = loadCSS(`${base()}/dist/bsds-lib-component/bsds-lib-component.css`);
+  return styles;
+}
 
 /**
  * Loads the BSDS styles and registers its web components once.
@@ -21,13 +33,13 @@ let loading;
  * @returns {Promise<void>}
  */
 export function loadBsds() {
-  if (!loading) {
-    loading = Promise.all([
-      loadCSS(`${base()}/dist/bsds-lib-component/bsds-lib-component.css`),
+  if (!components) {
+    components = Promise.all([
+      loadBsdsStyles(),
       import(`${base()}/dist/bsds-lib-component/bsds-lib-component.esm.js`),
     ]).then(() => {});
   }
-  return loading;
+  return components;
 }
 
 /**
