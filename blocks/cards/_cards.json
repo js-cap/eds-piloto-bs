@@ -51,18 +51,21 @@
               "value": "produto"
             },
             {
-              "name": "Mosaico (grade irregular com 5 cards)",
+              "name": "Mosaico (imagem de fundo)",
               "value": "mosaico"
-            },
-            {
-              "name": "Mosaico em linha (colunas iguais)",
-              "value": "mosaico-linha"
             },
             {
               "name": "Logotipo",
               "value": "logotipo"
             }
           ]
+        },
+        {
+          "component": "boolean",
+          "valueType": "boolean",
+          "name": "classes_linha",
+          "label": "Em linha (colunas iguais)",
+          "description": "Variante Mosaico: colunas iguais em vez da grade irregular de 5 cards"
         }
       ]
     },

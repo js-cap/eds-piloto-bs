@@ -7,7 +7,7 @@ import { loadBsds, createBsds } from '../../scripts/bsds.js';
  *   (none)    bsds-card with image on top, title, text and a link
  *   produto   bsds-card with icon, title, text and a bsds-button
  *   mosaico   bsds-image-card (image background, whole card is the link);
- *             five cards form an irregular grid; mosaico-linha keeps equal columns
+ *             five cards form an irregular grid unless the linha option is set
  *   logotipo  bsds-card with a logo on top, title, text and a link
  * Each item (one per row) has cells: image, icon, title and text, link.
  */
@@ -125,8 +125,6 @@ function buildCard(item, variant) {
 }
 
 export default async function decorate(block) {
-  // the Universal Editor renders the option value as one class (mosaico-linha)
-  if (block.classList.contains('mosaico-linha')) block.classList.add('mosaico', 'linha');
   const variant = VARIANTS.find((v) => block.classList.contains(v)) || 'padrao';
   const ul = document.createElement('ul');
   [...block.children].forEach((row) => {
