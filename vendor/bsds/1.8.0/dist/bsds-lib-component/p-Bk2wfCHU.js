@@ -1,0 +1,1 @@
+import{r}from"./p-3mp51-sQ.js";const s=()=>new Promise((s=>r((()=>r((()=>s())))))),i=async s=>{const a=s;if(a){if(null!=a.componentOnReady){if(null!=await a.componentOnReady())return}else if(null!=a.__registerHost){const s=new Promise((s=>r(s)));return void await s}await Promise.all(Array.from(a.children).map(i))}};export{i as d,s as w}

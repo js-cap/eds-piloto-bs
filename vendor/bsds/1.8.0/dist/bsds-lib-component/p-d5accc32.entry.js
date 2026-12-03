@@ -1,0 +1,1 @@
+import{r as s,h as r,d as e}from"./p-CspSIgGr.js";const o=class{constructor(r){s(this,r)}render(){return r(e,{key:"7ee17681bc676e8b9ad80df4d690a1989f4d432d",role:"group",class:{item:!0,"item-group":!0}})}};o.style='@charset "UTF-8";bsds-item-group{display:block}';export{o as bsds_item_group}

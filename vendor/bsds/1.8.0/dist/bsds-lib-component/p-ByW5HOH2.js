@@ -1,0 +1,1 @@
+function o(o,r){return r?null!==o.querySelector(`[slot="${r}"]`):Array.from(o.childNodes).some((o=>o.nodeType===Node.TEXT_NODE?(o.textContent??"").trim().length>0:o.nodeType===Node.ELEMENT_NODE&&!o.hasAttribute("slot")))}export{o as h}

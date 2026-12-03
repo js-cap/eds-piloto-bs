@@ -1,0 +1,1 @@
+const o=(o,...n)=>console.warn(`[BSDSLibComponent Warning]: ${o}`,...n),n=(o,...n)=>console.error(`[BSDSLibComponent Error]: ${o}`,...n);export{o as a,n as p}

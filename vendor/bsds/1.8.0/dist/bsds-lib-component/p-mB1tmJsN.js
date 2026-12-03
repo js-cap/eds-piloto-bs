@@ -1,0 +1,1 @@
+const s=(s,o)=>null!==o.closest(s),o=(s,o)=>"string"==typeof s&&s.length>0?{"bsds-color":!0,[`bsds-color-${s}`]:!0,...o}:o,r=s=>{const o={};return(s=>void 0!==s?(Array.isArray(s)?s:s.split(" ")).filter((s=>null!=s)).map((s=>s.trim())).filter((s=>""!==s)):[])(s).forEach((s=>o[s]=!0)),o};export{o as c,r as g,s as h}

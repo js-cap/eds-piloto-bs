@@ -1,0 +1,1 @@
+import{p as r}from"./p-BAluCiea.js";const t=(t,n,e)=>{const c=null==t?0:t.toString().length,s=o(c,n);if(void 0===e)return s;try{return e(c,n)}catch(t){return r("[bsds-input] - Exceção no `counterFormatter` fornecido:",t),s}},o=(r,t)=>`${r} / ${t}`;export{t as g}
