@@ -109,6 +109,15 @@
   box-sizing: border-box;
 }
 
+/*
+ * the BSDS stylesheet sets html { height: 100% }; the Universal Editor sizes
+ * its canvas iframe to the document height, so html must follow the content
+ * (more specific than the BSDS rule, which loads later)
+ */
+html:root {
+  height: auto;
+}
+
 body {
   display: none;
   margin: 0;
