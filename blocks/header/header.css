@@ -14,6 +14,7 @@ header .header .header-bar {
   top: 0;
   right: 0;
   left: 0;
+  z-index: 1; /* above the breadcrumb, which follows it in the block */
   background-color: var(--background-color);
   transition: transform 0.25s ease;
 }
@@ -191,5 +192,92 @@ header .header .header-utilities {
 
   header .header .header-utilities bsds-link-dropdown {
     font-size: inherit;
+  }
+}
+
+/*
+ * Desktop menu panel (from 993px): groups in columns with icon, title and links,
+ * as on the current site
+ * BSDS adaptation (level 4): own panel on the tokens, opened by the bsds-page-header items
+ */
+header .header .header-megamenu {
+  display: none;
+}
+
+@media (width >= 993px) {
+  /* BSDS adaptation (level 2): no gray background on hovered menu items (token scoped to the header) */
+  header .header bsds-page-header {
+    --bsds-color-surface-alternative: transparent;
+  }
+
+  header .header .header-megamenu:not([hidden]) {
+    display: block;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    max-height: calc(100vh - var(--nav-height) - var(--utilities-height));
+    overflow-y: auto;
+    border-top: 1px solid var(--bsds-color-border-divider, #e2e2e3);
+    background-color: var(--background-color);
+    box-shadow: 0 8px 16px rgb(0 0 0 / 12%);
+  }
+
+  header .header .header-megamenu-inner {
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: var(--space-l) var(--space-m) var(--space-m);
+    columns: 4;
+    column-gap: var(--space-l);
+  }
+
+  header .header .header-megamenu-group {
+    break-inside: avoid;
+    padding-bottom: var(--space-m);
+  }
+
+  header .header .header-megamenu-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin: 0 0 var(--space-xs);
+    font-family: var(--bold-font-family);
+    font-size: var(--body-font-size);
+    line-height: var(--body-line-height);
+  }
+
+  header .header .header-megamenu-title bsds-icon {
+    --icon-size: 24px;
+
+    flex: none;
+    width: 24px;
+    height: 24px;
+  }
+
+  header .header .header-megamenu-title a,
+  header .header .header-megamenu-title span {
+    color: var(--text-color);
+    text-decoration: none;
+  }
+
+  header .header .header-megamenu-group ul {
+    margin: 0;
+    padding: 0 0 0 calc(24px + var(--space-xs));
+    list-style: none;
+  }
+
+  header .header .header-megamenu-group li a {
+    display: inline-block;
+    padding: 4px 0;
+    color: var(--text-color);
+    font-size: var(--caption-font-size);
+    line-height: var(--caption-line-height);
+    text-decoration: none;
+  }
+
+  header .header .header-megamenu-title a:hover,
+  header .header .header-megamenu-group li a:hover {
+    color: var(--link-hover-color);
+    text-decoration: underline;
   }
 }

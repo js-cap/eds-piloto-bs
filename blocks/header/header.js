@@ -9,7 +9,10 @@ import { loadBsds, createBsds, socialIcon } from '../../scripts/bsds.js';
  * Fragment sections, in order:
  *   1. brand: a link to the home page, optionally with the logo image
  *   2. sections: a list; an item with a nested list opens a menu, and an item
- *      of that list with its own nested list is a group of links
+ *      of that list with its own nested list is a group of links; a group
+ *      label may start with an icon (:produto-generico-saude:). From 993px the
+ *      menu opens as a panel with the groups in columns; below it, as the
+ *      component's overlay with the groups as accordions
  *   3. tools: links to external applications (search, login), each in its
  *      own paragraph or list item; an icon may be set with :icon-name:
  *   4. utilities (optional): the top bar, a list of links (an item with a
@@ -20,6 +23,18 @@ import { loadBsds, createBsds, socialIcon } from '../../scripts/bsds.js';
 const DEFAULT_LOGO = '/icons/logo-bradesco-seguros.svg';
 
 /**
+ * A decorative bsds-icon (hidden from assistive technology).
+ * @param {string} icon the BSDS icon name
+ * @param {object} props other properties
+ * @returns {HTMLElement}
+ */
+const decorativeIcon = (icon, props = {}) => {
+  const el = createBsds('bsds-icon', { icon, ...props });
+  el.setAttribute('aria-hidden', 'true');
+  return el;
+};
+
+/**
  * Text of a list item without its nested list.
  * @param {HTMLLIElement} li the list item
  * @returns {string}
@@ -27,9 +42,36 @@ const DEFAULT_LOGO = '/icons/logo-bradesco-seguros.svg';
 function itemLabel(li) {
   const a = li.querySelector(':scope > a, :scope > p > a');
   if (a) return a.textContent.trim();
-  const clone = li.cloneNode(true);
-  clone.querySelectorAll('ul, ol').forEach((l) => l.remove());
-  return clone.textContent.trim();
+  // own text without the nested list (no clone: cloning would request its icon images)
+  return [...li.childNodes]
+    .filter((n) => !(n.nodeType === Node.ELEMENT_NODE && /^(UL|OL)$/.test(n.nodeName)))
+    .map((n) => n.textContent)
+    .join('')
+    .trim();
+}
+
+/**
+ * BSDS icon name of an icon span (:nav-busca: gives icon-nav-busca;
+ * :icon-nav-busca: works too).
+ * @param {Element} span the span.icon element
+ * @returns {string|undefined}
+ */
+function iconName(span) {
+  const name = span && [...span.classList].find((c) => c.startsWith('icon-') && c !== 'icon');
+  if (!name) return undefined;
+  return name.startsWith('icon-icon-') ? name.substring(5) : name;
+}
+
+/**
+ * Icon of a list item's own label (not of its nested list).
+ * @param {HTMLLIElement} li the list item
+ * @returns {string|undefined}
+ */
+function itemIcon(li) {
+  const label = li.querySelector(':scope > a, :scope > p') || li;
+  const span = label.querySelector(':scope > span.icon, :scope > a > span.icon')
+    || li.querySelector(':scope > span.icon');
+  return iconName(span);
 }
 
 /**
@@ -40,6 +82,8 @@ function itemLabel(li) {
  */
 function itemLink(li, value) {
   const item = { label: itemLabel(li), value };
+  const icon = itemIcon(li);
+  if (icon) item.icon = icon;
   const a = li.querySelector(':scope > a, :scope > p > a');
   if (a) {
     item.href = a.href;
@@ -130,19 +174,16 @@ function buildTools(section) {
   tools.slot = 'buttons';
   links.forEach((a) => {
     const iconSpan = a.querySelector('span.icon');
-    const iconName = iconSpan && [...iconSpan.classList].find((c) => c.startsWith('icon-') && c !== 'icon');
+    const icon = iconName(iconSpan);
     iconSpan?.remove();
     const label = a.textContent.trim();
     const link = document.createElement('a');
     link.className = 'header-tool';
     link.href = a.href;
     if (a.target) link.target = a.target;
-    if (iconName) {
-      // :nav-busca: gives icon-nav-busca, the BSDS name; :icon-nav-busca: works too
-      link.dataset.icon = iconName.startsWith('icon-icon-') ? iconName.substring(5) : iconName;
-      const icon = createBsds('bsds-icon', { icon: link.dataset.icon });
-      icon.setAttribute('aria-hidden', 'true');
-      link.append(icon);
+    if (icon) {
+      link.dataset.icon = icon;
+      link.append(decorativeIcon(icon));
     }
     const text = document.createElement('span');
     text.className = 'header-tool-label';
@@ -201,9 +242,7 @@ function buildUtilities(section) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.setAttribute('aria-label', a.textContent.trim() || a.title || icon.replace('icon-redes-', ''));
-    const i = createBsds('bsds-icon', { icon });
-    i.setAttribute('aria-hidden', 'true');
-    link.append(i);
+    link.append(decorativeIcon(icon));
     li.append(link);
     social.append(li);
   });
@@ -211,6 +250,165 @@ function buildUtilities(section) {
   if (links.children.length) inner.append(links);
   if (social.children.length) inner.append(social);
   return bar;
+}
+
+const WIDE_MENU = '(width >= 993px)';
+
+/*
+ * BSDS adaptation (level 5, registered exception): CSS adopted inside the shadow root
+ * of each bsds-link-dropdown of the page header. Without a submenu (link mode, used to
+ * open the block's panel) the component underlines the item label through an internal
+ * rule and colors only the label of the active item, with no part or variable to
+ * change either. The sheet removes the underline and colors the label and the arrow
+ * of the item under the pointer or active (open) in the component's active color.
+ * Depends on the internal class `bsds-has-empty-nav-list`, the `.link` label and the
+ * `--color-link-active` variable: check them when updating the library.
+ */
+const itemSheet = new CSSStyleSheet();
+// same selector as the internal underline rule, adopted after it
+itemSheet.replaceSync(`
+  :host(.bsds-has-empty-nav-list) .link { text-decoration: none; }
+  :host(.bsds-has-empty-nav-list:hover),
+  :host(.bsds-has-empty-nav-list.bsds-link-active) { color: var(--color-link-active); }
+`);
+const styleItems = (pageHeader) => {
+  pageHeader.shadowRoot?.querySelectorAll('bsds-link-dropdown').forEach((item) => {
+    const root = item.shadowRoot;
+    if (root && !root.adoptedStyleSheets.includes(itemSheet)) {
+      root.adoptedStyleSheets = [...root.adoptedStyleSheets, itemSheet];
+    }
+  });
+};
+
+/**
+ * Builds the desktop menu panels: one per top item with groups, the groups
+ * in columns, each with its icon, a title (linked when authored) and links.
+ * @param {object[]} links the parsed menu
+ * @returns {Map<string, HTMLElement>} panels by top item value
+ */
+function buildMegamenu(links) {
+  // BSDS adaptation (level 4): wide menu panel of the current site, own markup on
+  // tokens, with bsds-icon configured inside (level 1); bsds-page-header renders
+  // only a single-column dropdown with groups as accordions
+  const el = (tag, className) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    return node;
+  };
+  const link = ({ href, target, label }) => {
+    const a = el('a');
+    a.href = href || '#';
+    if (target) a.target = target;
+    a.textContent = label;
+    return a;
+  };
+  const panels = new Map();
+  links.filter((item) => item.config?.length).forEach((item) => {
+    const panel = el('div', 'header-megamenu');
+    panel.setAttribute('role', 'region');
+    panel.setAttribute('aria-label', item.label);
+    panel.hidden = true;
+    const inner = el('div', 'header-megamenu-inner');
+    item.config.forEach((group) => {
+      const title = el('p', 'header-megamenu-title');
+      if (group.icon) title.append(decorativeIcon(group.icon, { color: 'primary' }));
+      const label = group.href ? link(group) : el('span');
+      label.textContent = group.label;
+      title.append(label);
+      const g = el('div', 'header-megamenu-group');
+      g.append(title);
+      if (group.sub?.length) {
+        const ul = el('ul');
+        ul.append(...group.sub.map((sub) => {
+          const li = el('li');
+          li.append(link(sub));
+          return li;
+        }));
+        g.append(ul);
+      }
+      inner.append(g);
+    });
+    panel.append(inner);
+    panels.set(item.value, panel);
+  });
+  return panels;
+}
+
+/**
+ * Wires the desktop menu panels to bsds-page-header: from 993px the top items
+ * are given without groups (the component renders them as buttons) and a
+ * click opens the block's panel; below it the component keeps its overlay
+ * menu with the groups as accordions. A panel closes on a second click,
+ * Escape, a click outside the header bar and a change of breakpoint.
+ * @param {Element} bar the fixed header bar
+ * @param {Element} pageHeader the bsds-page-header
+ * @param {object[]} links the parsed menu
+ */
+function wireMegamenu(bar, pageHeader, links) {
+  const panels = buildMegamenu(links);
+  if (!panels.size) return;
+  bar.append(...panels.values());
+  const wide = window.matchMedia(WIDE_MENU);
+  let openValue = null;
+  // BSDS adaptation (level 1): top items without groups, rendered by the component as
+  // buttons, with a down (or up, when open) arrow as the item icon; the open item is
+  // `active` (its red color, also on hover, comes from the level 5 sheet)
+  const desktopLinks = () => links.map((item) => {
+    if (!panels.has(item.value)) return item;
+    const { config, ...rest } = item;
+    return {
+      ...rest,
+      icon: openValue === item.value ? 'icon-seta-cima' : 'icon-seta-baixo',
+      active: openValue === item.value,
+    };
+  });
+  const render = () => {
+    pageHeader.links = wide.matches ? desktopLinks() : links;
+    // the items may be created again on render: style them once the component has updated
+    pageHeader.componentOnReady?.()
+      .then(() => window.requestAnimationFrame(() => styleItems(pageHeader)));
+  };
+  // opens a panel (or closes the open one, with null); focus goes into it from the keyboard
+  const setOpen = (value, byKeyboard = false) => {
+    if (openValue) panels.get(openValue).hidden = true;
+    openValue = value;
+    if (value) panels.get(value).hidden = false;
+    render();
+    if (value && byKeyboard) panels.get(value).querySelector('a')?.focus();
+  };
+  // the component's element of a top item, found by its label (the component is not changed)
+  const itemElement = (value) => {
+    const { label } = links.find((item) => item.value === value);
+    return [...(pageHeader.shadowRoot?.querySelectorAll('bsds-link-dropdown') || [])]
+      .find((node) => node.textContent.trim() === label);
+  };
+
+  let lastPointer = 0;
+  let lastToggle = 0;
+  bar.addEventListener('pointerdown', () => { lastPointer = Date.now(); });
+  pageHeader.addEventListener('bsdsNavItemClick', (e) => {
+    const value = e.detail?.value;
+    if (!wide.matches || !panels.has(value)) return;
+    // the item's event reaches the header twice (the component re-emits it): one toggle per click
+    if (e.timeStamp - lastToggle < 50) return;
+    lastToggle = e.timeStamp;
+    setOpen(openValue === value ? null : value, Date.now() - lastPointer > 1000);
+  });
+  // Escape closes the panel and returns focus to the item that opened it
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !openValue) return;
+    const value = openValue;
+    setOpen(null);
+    window.requestAnimationFrame(() => {
+      const item = itemElement(value);
+      (item?.shadowRoot?.querySelector('button, a') || item)?.focus();
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (openValue && !e.composedPath().includes(bar)) setOpen(null);
+  });
+  wide.addEventListener('change', () => setOpen(null));
+  render();
 }
 
 /**
@@ -259,11 +457,15 @@ export default async function decorate(block) {
   const [brand, nav, toolsSection, utilitiesSection] = sections;
 
   const tools = buildTools(toolsSection);
+  const links = parseMenu(nav?.querySelector('ul, ol'));
+  // icons are read from the :name: spans (BSDS icon names, not files in /icons):
+  // drop them before their images are requested
+  nav?.querySelectorAll('span.icon').forEach((span) => span.remove());
   const logo = buildLogo(brand);
   // BSDS adaptation (level 1): menu, groups and links as `links` (config/sub); overlay mobile menu
   const header = createBsds('bsds-page-header', {
     logo,
-    links: parseMenu(nav?.querySelector('ul, ol')),
+    links,
     menuAction: 'overlay',
     // the component renders its `buttons` slot only when this list is set;
     // the slotted links replace the default (icon-only, event-based) buttons
@@ -281,6 +483,7 @@ export default async function decorate(block) {
   bar.className = 'header-bar';
   bar.append(utilities, header);
   block.replaceChildren(bar);
+  wireMegamenu(bar, header, links);
   hideOnScroll(bar, header);
 
   // breadcrumb below the page header, on pages that ask for it (height reserved in styles.css);
