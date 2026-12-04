@@ -1,0 +1,61 @@
+{
+  "definitions": [
+    {
+      "title": "Links da barra superior",
+      "id": "header-utility-links",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Header Utility Links",
+              "filter": "header-utility-links"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Link da barra superior",
+      "id": "header-utility-link",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Header Utility Link",
+              "model": "header-utility-link"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "header-utility-link",
+      "fields": [
+        {
+          "component": "text",
+          "name": "linkText",
+          "label": "Rótulo",
+          "description": "Nas redes sociais, o nome da rede (usado pelos leitores de tela)"
+        },
+        {
+          "component": "aem-content",
+          "name": "link",
+          "label": "Link",
+          "description": "Links para Facebook, YouTube, LinkedIn, Instagram, TikTok, X, Threads, Kwai e WhatsApp aparecem como ícone da rede"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "header-utility-links",
+      "components": [
+        "header-utility-link"
+      ]
+    }
+  ]
+}

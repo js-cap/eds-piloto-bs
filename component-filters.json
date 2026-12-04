@@ -20,6 +20,8 @@
       "product-selector",
       "news-list",
       "header-tools",
+      "header-brand",
+      "header-utility-links",
       "fragment"
     ]
   },
@@ -60,6 +62,12 @@
     "id": "header-tools",
     "components": [
       "header-tool"
+    ]
+  },
+  {
+    "id": "header-utility-links",
+    "components": [
+      "header-utility-link"
     ]
   },
   {

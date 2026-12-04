@@ -172,6 +172,23 @@
         "name": "label",
         "label": "Rótulo do menu",
         "description": "Item do menu principal, por exemplo Produtos e serviços"
+      },
+      {
+        "component": "select",
+        "name": "placement",
+        "label": "Posição",
+        "value": "",
+        "options": [
+          {
+            "name": "Menu principal",
+            "value": ""
+          },
+          {
+            "name": "Barra superior",
+            "value": "utilities"
+          }
+        ],
+        "description": "Barra superior: menu suspenso na faixa acima do cabeçalho, como Outros portais (os ícones dos grupos não aparecem)"
       }
     ]
   },
@@ -312,6 +329,32 @@
         "component": "aem-content",
         "name": "reference",
         "label": "Reference"
+      }
+    ]
+  },
+  {
+    "id": "header-brand",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Logotipo",
+        "multi": false,
+        "description": "Opcional: sem imagem, vale o logotipo padrão do site"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "title",
+        "label": "Nome da marca",
+        "description": "Texto alternativo do logotipo, por exemplo Bradesco Seguros"
+      },
+      {
+        "component": "aem-content",
+        "name": "link",
+        "label": "Link do logotipo",
+        "description": "Normalmente a página inicial"
       }
     ]
   },
@@ -504,6 +547,23 @@
             "value": "icon-nav-home"
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "header-utility-link",
+    "fields": [
+      {
+        "component": "text",
+        "name": "linkText",
+        "label": "Rótulo",
+        "description": "Nas redes sociais, o nome da rede (usado pelos leitores de tela)"
+      },
+      {
+        "component": "aem-content",
+        "name": "link",
+        "label": "Link",
+        "description": "Links para Facebook, YouTube, LinkedIn, Instagram, TikTok, X, Threads, Kwai e WhatsApp aparecem como ícone da rede"
       }
     ]
   },

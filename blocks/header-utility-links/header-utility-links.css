@@ -1,0 +1,10 @@
+/* header utility links: preview of the top bar links on the /nav page (the header reads its markup) */
+.header-utility-links .header-utility-links-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

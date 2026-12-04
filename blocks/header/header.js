@@ -2,24 +2,20 @@ import {
   getMetadata, buildBlock, decorateBlock, loadBlock,
 } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
-import { loadBsds, createBsds, socialIcon } from '../../scripts/bsds.js';
+import { loadBsds, createBsds } from '../../scripts/bsds.js';
 
 /*
- * Header block: bsds-page-header built from the navigation fragment (/nav).
- * Fragment sections:
- *   - brand (first section): a link to the home page, optionally with the logo image
- *   - menu: one "Menu do cabeçalho" section per top item (label in the section
- *     metadata), with a header-menu-group block per group (title, optional
- *     link, icon and links). From 993px the menu opens as a panel with the
- *     groups in columns; below it, as the component's overlay with the groups
- *     as accordions
- *   - tools: a header-tools block, links to external applications (search,
- *     login) with label, link and icon
- *   - utilities (optional, last section): the top bar, a list of links (an
- *     item with a nested list opens a menu) and social network links
- * Legacy /nav (still read): brand, menu as a nested list (a group label may
- * start with :icon-name:), tools as links with :icon-name:, utilities, in this
- * order.
+ * Header block: bsds-page-header built from the navigation fragment (/nav),
+ * authored with sections and blocks:
+ *   - header-brand block: the logo link
+ *   - "Menu do cabeçalho" sections (label in data-label), one per menu, with a
+ *     header-menu-group block per group (title, optional link, icon, links).
+ *     Main menu: from 993px it opens as a panel with the groups in columns;
+ *     below it, as the component's overlay with the groups as accordions.
+ *     Sections placed in the top bar (data-placement="utilities") become its
+ *     menus, such as Outros portais
+ *   - header-tools block: links to external applications (search, login)
+ *   - header-utility-links block: top bar links and social networks
  * Search and login are plain links: no application state lives in the page.
  */
 
@@ -38,112 +34,26 @@ const decorativeIcon = (icon, props = {}) => {
 };
 
 /**
- * Text of a list item without its nested list.
- * @param {HTMLLIElement} li the list item
- * @returns {string}
- */
-function itemLabel(li) {
-  const a = li.querySelector(':scope > a, :scope > p > a');
-  if (a) return a.textContent.trim();
-  // own text without the nested list
-  return [...li.childNodes]
-    .filter((n) => !(n.nodeType === Node.ELEMENT_NODE && /^(UL|OL)$/.test(n.nodeName)))
-    .map((n) => n.textContent)
-    .join('')
-    .trim();
-}
-
-/**
- * BSDS icon name of an icon span (:nav-busca: gives icon-nav-busca;
- * :icon-nav-busca: works too).
- * @param {Element} span the span.icon element
- * @returns {string|undefined}
- */
-function iconName(span) {
-  const name = span && [...span.classList].find((c) => c.startsWith('icon-') && c !== 'icon');
-  if (!name) return undefined;
-  return name.startsWith('icon-icon-') ? name.substring(5) : name;
-}
-
-/**
- * Icon of a list item's own label (not of its nested list).
- * @param {HTMLLIElement} li the list item
- * @returns {string|undefined}
- */
-function itemIcon(li) {
-  const label = li.querySelector(':scope > a, :scope > p') || li;
-  const span = label.querySelector(':scope > span.icon, :scope > a > span.icon')
-    || li.querySelector(':scope > span.icon');
-  return iconName(span);
-}
-
-/**
- * Link properties of a list item, for the BSDS navigation components.
- * @param {HTMLLIElement} li the list item
- * @param {string} value unique value of the item
- * @returns {object}
- */
-function itemLink(li, value) {
-  const item = { label: itemLabel(li), value };
-  const icon = itemIcon(li);
-  if (icon) item.icon = icon;
-  const a = li.querySelector(':scope > a, :scope > p > a');
-  if (a) {
-    item.href = a.href;
-    if (a.target) item.target = a.target;
-    if (a.target === '_blank') item.rel = 'noopener noreferrer';
-  }
-  return item;
-}
-
-const subList = (li) => li.querySelector(':scope > ul, :scope > ol');
-
-/**
- * Converts the authored menu list into the `links` property of
- * bsds-page-header: top items, groups (accordions) and links.
- * @param {Element} list the top-level list
+ * Converts "Menu do cabeçalho" sections of the /nav page (one per menu,
+ * label in the section's data-label, groups as header-menu-group blocks) into
+ * the navigation items of the BSDS components (`links` of bsds-page-header,
+ * `config` of bsds-link-dropdown): menus, groups and links.
+ * @param {Element[]} sections the menu sections
  * @param {string} prefix prefix of item values
  * @returns {object[]}
  */
-export function parseMenu(list, prefix = 'nav') {
-  if (!list) return [];
-  return [...list.children].map((li, i) => {
-    const item = itemLink(li, `${prefix}-${i}`);
-    const groups = subList(li);
-    if (!groups) return item;
-    item.config = [...groups.children].map((gli, j) => {
-      const group = itemLink(gli, `${prefix}-${i}-${j}`);
-      const links = subList(gli);
-      if (!links) return group;
-      group.isBold = true;
-      group.sub = [...links.children].map((lli, k) => itemLink(lli, `${prefix}-${i}-${j}-${k}`));
-      return group;
-    });
-    delete item.href;
-    return item;
-  });
-}
-
-/**
- * Converts the "Menu do cabeçalho" sections of the /nav page (one per top
- * item, label in the section metadata, groups as header-menu-group blocks)
- * into the `links` property of bsds-page-header, as parseMenu does for the
- * legacy nested list.
- * @param {Element[]} sections the menu sections
- * @returns {object[]}
- */
-function readMenuSections(sections) {
+function readMenuSections(sections, prefix = 'nav') {
   return sections.map((section, i) => ({
     label: section.dataset.label || '',
-    value: `nav-${i}`,
+    value: `${prefix}-${i}`,
     config: [...section.querySelectorAll('.header-menu-group')].map((group, j) => {
       const title = group.querySelector('.header-menu-group-title');
       const a = title?.querySelector('a');
-      const item = { label: title?.textContent.trim() || '', value: `nav-${i}-${j}`, isBold: true };
+      const item = { label: title?.textContent.trim() || '', value: `${prefix}-${i}-${j}`, isBold: true };
       if (a) item.href = a.href;
       if (title?.dataset.icon) item.icon = title.dataset.icon;
       item.sub = [...group.querySelectorAll('.header-menu-group-links a')].map((link, k) => ({
-        label: link.textContent.trim(), value: `nav-${i}-${j}-${k}`, href: link.href,
+        label: link.textContent.trim(), value: `${prefix}-${i}-${j}-${k}`, href: link.href,
       }));
       return item;
     }),
@@ -151,16 +61,16 @@ function readMenuSections(sections) {
 }
 
 /**
- * Builds the logo property from the brand section.
- * @param {Element} section the brand section
+ * Builds the logo property from the header-brand block (blocks/header-brand).
+ * @param {Element} fragment the navigation fragment
  * @returns {object}
  */
-function buildLogo(section) {
-  const a = section?.querySelector('a');
-  const img = section?.querySelector('img');
+function buildLogo(fragment) {
+  const a = fragment.querySelector('.header-brand-link');
+  const img = a?.querySelector('img');
   return {
     img: img?.src || `${window.hlx.codeBasePath}${DEFAULT_LOGO}`,
-    alt: img?.alt || a?.textContent.trim() || 'Bradesco Seguros',
+    alt: img?.alt || 'Bradesco Seguros',
     href: a?.href || '/',
   };
 }
@@ -190,28 +100,12 @@ function buildSlottedLogo(logo) {
 }
 
 /**
- * Tool links from the legacy tools section: links with a :name: icon.
- * @param {Element} section the tools section
- * @returns {object[]} items with href, target, label and icon
- */
-function legacyTools(section) {
-  return [...(section?.querySelectorAll('a') || [])].map((a) => {
-    const iconSpan = a.querySelector('span.icon');
-    const icon = iconName(iconSpan);
-    iconSpan?.remove();
-    return {
-      href: a.href, target: a.target, label: a.textContent.trim(), icon,
-    };
-  });
-}
-
-/**
  * Tool links from the header-tools block (blocks/header-tools).
- * @param {Element} section the section holding the block
+ * @param {Element} fragment the navigation fragment
  * @returns {object[]} items with href, target, label and icon
  */
-function blockTools(section) {
-  return [...(section?.querySelectorAll('.header-tools-list a') || [])].map((a) => ({
+function readTools(fragment) {
+  return [...fragment.querySelectorAll('.header-tools-list a')].map((a) => ({
     href: a.href, target: a.target, label: a.textContent.trim(), icon: a.dataset.icon,
   }));
 }
@@ -248,14 +142,17 @@ function buildTools(items) {
 }
 
 /**
- * Builds the top utilities bar: links, menus (bsds-link-dropdown) and
- * social network icons.
- * @param {Element} section the utilities section
+ * Builds the top utilities bar from the header-utility-links block (links and
+ * social networks) and the "Menu do cabeçalho" sections placed in the bar
+ * (menus as bsds-link-dropdown).
+ * @param {Element} fragment the navigation fragment
+ * @param {Element[]} menuSections the menu sections placed in the bar
  * @returns {HTMLElement}
  */
-function buildUtilities(section) {
+function buildUtilities(fragment, menuSections) {
   // BSDS adaptation (level 5): utilities bar has no BSDS component; own markup on tokens,
   // with bsds-link-dropdown (menus) and bsds-icon (social networks) configured inside (level 1)
+  // the bar is always rendered (empty without content): its height is reserved in styles.css
   const bar = document.createElement('div');
   bar.className = 'header-utilities';
   const inner = document.createElement('div');
@@ -267,37 +164,30 @@ function buildUtilities(section) {
   const social = document.createElement('ul');
   social.className = 'header-utilities-social';
 
-  // the bar is always rendered (empty without the section): its height is
-  // reserved in styles.css before the block loads
-  if (!section) return bar;
-  const list = section.querySelector('ul, ol');
-  parseMenu(list, 'util').forEach((item) => {
-    const li = document.createElement('li');
-    if (item.config) {
-      const dropdown = createBsds('bsds-link-dropdown', { config: item.config, value: item.value });
-      dropdown.textContent = item.label;
-      li.append(dropdown);
-    } else if (item.href) {
-      const a = document.createElement('a');
-      a.href = item.href;
-      a.textContent = item.label;
-      li.append(a);
-    }
-    links.append(li);
-  });
-
-  section.querySelectorAll('a').forEach((a) => {
-    const icon = socialIcon(a);
-    if (!icon || (list && list.contains(a))) return;
+  fragment.querySelectorAll('.header-utility-links-list a').forEach((a) => {
     const li = document.createElement('li');
     const link = document.createElement('a');
     link.href = a.href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.setAttribute('aria-label', a.textContent.trim() || a.title || icon.replace('icon-redes-', ''));
-    link.append(decorativeIcon(icon));
-    li.append(link);
-    social.append(li);
+    if (a.dataset.social) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label', a.getAttribute('aria-label') || a.dataset.social.replace('icon-redes-', ''));
+      link.append(decorativeIcon(a.dataset.social));
+      li.append(link);
+      social.append(li);
+    } else {
+      if (a.target) link.target = a.target;
+      link.textContent = a.textContent.trim();
+      li.append(link);
+      links.append(li);
+    }
+  });
+  readMenuSections(menuSections, 'util').forEach((item) => {
+    const li = document.createElement('li');
+    const dropdown = createBsds('bsds-link-dropdown', { config: item.config, value: item.value });
+    dropdown.textContent = item.label;
+    li.append(dropdown);
+    links.append(li);
   });
 
   if (links.children.length) inner.append(links);
@@ -517,32 +407,12 @@ export default async function decorate(block) {
   const [fragment] = await Promise.all([loadFragment(navPath), loadBsds()]);
   if (!fragment) return;
 
-  const sections = [...fragment.querySelectorAll(':scope > .section')];
-  let brand;
-  let utilitiesSection;
-  let links;
-  let tools;
-  const menuSections = sections.filter((section) => section.querySelector('.header-menu-group'));
-  if (menuSections.length) {
-    // the menu as "Menu do cabeçalho" sections and the tools as a header-tools block;
-    // of the other sections, the first is the brand and the last the utilities bar
-    links = readMenuSections(menuSections);
-    const toolsSection = sections.find((section) => section.querySelector('.header-tools-list'));
-    tools = buildTools(blockTools(toolsSection));
-    const others = sections.filter((s) => !menuSections.includes(s) && s !== toolsSection);
-    [brand] = others;
-    utilitiesSection = others.length > 1 ? others.at(-1) : undefined;
-  } else {
-    // legacy /nav: brand, menu as a nested list, tools, utilities, in this order
-    const [brandSection, nav, toolsSection, utilities] = sections;
-    brand = brandSection;
-    utilitiesSection = utilities;
-    tools = buildTools(legacyTools(toolsSection));
-    links = parseMenu(nav?.querySelector('ul, ol'));
-    // icons are read from the :name: spans: drop them from the menu labels
-    nav?.querySelectorAll('span.icon').forEach((span) => span.remove());
-  }
-  const logo = buildLogo(brand);
+  const menuSections = [...fragment.querySelectorAll(':scope > .section')]
+    .filter((section) => section.querySelector('.header-menu-group'));
+  const inBar = (section) => section.dataset.placement === 'utilities';
+  const links = readMenuSections(menuSections.filter((section) => !inBar(section)));
+  const tools = buildTools(readTools(fragment));
+  const logo = buildLogo(fragment);
   // BSDS adaptation (level 1): menu, groups and links as `links` (config/sub); overlay mobile menu
   const header = createBsds('bsds-page-header', {
     logo,
@@ -557,7 +427,7 @@ export default async function decorate(block) {
   header.append(buildSlottedLogo(logo));
   if (tools) header.append(tools);
 
-  const utilities = buildUtilities(utilitiesSection);
+  const utilities = buildUtilities(fragment, menuSections.filter(inBar));
   // BSDS adaptation (level 3): utilities bar and page header in a bar fixed at the
   // top, as on the current site; below 1200px it hides while scrolling down
   const bar = document.createElement('div');

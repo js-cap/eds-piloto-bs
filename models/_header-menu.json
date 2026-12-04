@@ -27,6 +27,23 @@
           "name": "label",
           "label": "Rótulo do menu",
           "description": "Item do menu principal, por exemplo Produtos e serviços"
+        },
+        {
+          "component": "select",
+          "name": "placement",
+          "label": "Posição",
+          "value": "",
+          "options": [
+            {
+              "name": "Menu principal",
+              "value": ""
+            },
+            {
+              "name": "Barra superior",
+              "value": "utilities"
+            }
+          ],
+          "description": "Barra superior: menu suspenso na faixa acima do cabeçalho, como Outros portais (os ícones dos grupos não aparecem)"
         }
       ]
     }

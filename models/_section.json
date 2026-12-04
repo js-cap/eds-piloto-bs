@@ -54,6 +54,8 @@
         "product-selector",
         "news-list",
         "header-tools",
+        "header-brand",
+        "header-utility-links",
         "fragment"
       ]
     }

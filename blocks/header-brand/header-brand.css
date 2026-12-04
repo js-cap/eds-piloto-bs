@@ -1,0 +1,10 @@
+/* header brand: preview of the header logo on the /nav page (the header reads its markup) */
+.header-brand .header-brand-link {
+  display: inline-block;
+}
+
+.header-brand .header-brand-link img {
+  display: block;
+  width: auto;
+  height: 60px;
+}
