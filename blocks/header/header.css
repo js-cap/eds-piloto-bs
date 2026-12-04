@@ -1,7 +1,43 @@
 /* header: top utilities bar (desktop only) + bsds-page-header */
 header .header {
   position: relative;
-  z-index: 2;
+  z-index: 100;
+}
+
+/*
+ * BSDS adaptation (level 3): utilities bar and page header fixed at the top while
+ * the page scrolls (the <header> element keeps their height in the flow, styles.css);
+ * below 1200px the bar slides up while scrolling down (header.js)
+ */
+header .header .header-bar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  background-color: var(--background-color);
+  transition: transform 0.25s ease;
+}
+
+/* only while hidden: a transform would make it the containing block of the fixed menu overlay */
+header .header .header-bar.header-bar-hidden {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header .header .header-bar {
+    transition: none;
+  }
+}
+
+/* breadcrumb in the flow, below the space of the fixed bar; it scrolls with the page */
+header .header .header-breadcrumb {
+  padding-top: var(--nav-height);
+}
+
+@media (width >= 1200px) {
+  header .header .header-breadcrumb {
+    padding-top: calc(var(--nav-height) + var(--utilities-height));
+  }
 }
 
 header .header bsds-page-header {

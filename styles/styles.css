@@ -119,6 +119,13 @@ html:root {
   height: auto;
 }
 
+/* anchors land below the header bar, which stays fixed from 1200px (header block) */
+@media (width >= 1200px) {
+  html {
+    scroll-padding-top: calc(var(--nav-height) + var(--utilities-height));
+  }
+}
+
 body {
   display: none;
   margin: 0;

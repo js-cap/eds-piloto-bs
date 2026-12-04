@@ -214,6 +214,38 @@ function buildUtilities(section) {
 }
 
 /**
+ * Hides the fixed header bar while scrolling down and shows it again on
+ * scrolling up, below 1200px (on wider screens it always stays). It stays
+ * visible near the top of the page, while the mobile menu is open and when
+ * keyboard focus moves into it.
+ * @param {Element} bar the fixed bar
+ * @param {Element} pageHeader the bsds-page-header
+ */
+function hideOnScroll(bar, pageHeader) {
+  const wide = window.matchMedia('(width >= 1200px)');
+  const THRESHOLD = 4;
+  let lastY = window.scrollY;
+  let pending = false;
+  const show = () => bar.classList.remove('header-bar-hidden');
+  const update = () => {
+    pending = false;
+    const y = window.scrollY;
+    const menuOpen = !!pageHeader.shadowRoot?.querySelector('.overlay');
+    if (wide.matches || menuOpen || y <= bar.offsetHeight) show();
+    else if (y > lastY + THRESHOLD) bar.classList.add('header-bar-hidden');
+    else if (y < lastY - THRESHOLD) show();
+    lastY = y;
+  };
+  window.addEventListener('scroll', () => {
+    if (pending) return;
+    pending = true;
+    window.requestAnimationFrame(update);
+  }, { passive: true });
+  wide.addEventListener('change', show);
+  bar.addEventListener('focusin', show);
+}
+
+/**
  * loads and decorates the header
  * @param {Element} block The header block element
  */
@@ -243,12 +275,20 @@ export default async function decorate(block) {
   if (tools) header.append(tools);
 
   const utilities = buildUtilities(utilitiesSection);
-  block.replaceChildren(utilities, header);
+  // BSDS adaptation (level 3): utilities bar and page header in a bar fixed at the
+  // top, as on the current site; below 1200px it hides while scrolling down
+  const bar = document.createElement('div');
+  bar.className = 'header-bar';
+  bar.append(utilities, header);
+  block.replaceChildren(bar);
+  hideOnScroll(bar, header);
 
-  // breadcrumb below the page header, on pages that ask for it (height reserved in styles.css)
+  // breadcrumb below the page header, on pages that ask for it (height reserved in styles.css);
+  // outside the fixed bar, so it scrolls with the page
   if (getMetadata('breadcrumb') === 'true') {
     const breadcrumb = buildBlock('breadcrumb', '');
     const wrapper = document.createElement('div');
+    wrapper.className = 'header-breadcrumb';
     wrapper.append(breadcrumb);
     block.append(wrapper);
     decorateBlock(breadcrumb);
