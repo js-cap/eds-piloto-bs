@@ -29,3 +29,16 @@ npm i
 ```sh
 npm run lint
 ```
+
+## Lighthouse SEO score on preview and live
+
+The PageSpeed Insights check on `*.aem.page` and `*.aem.live` reports **SEO 69**. This is the platform, not the site code: only the `is-crawlable` audit fails (weight 4.04 of about 13, roughly 31% of the score), and every other SEO audit passes (title, meta description, HTTP status, link text, crawlable links, valid robots.txt, image alt, hreflang, canonical). Measured with Lighthouse 13.7.0 on 2026-12-04, on the branch preview home page.
+
+The audit fails because:
+
+- every response from `*.aem.page` and `*.aem.live` carries `x-robots-tag: noindex, nofollow`;
+- the default `robots.txt` of those domains disallows crawlers.
+
+Both are intentional, to keep the platform domains out of search results and avoid duplicate content with the production domain ([Best Practices for Handling Robots](https://www.aem.live/docs/robots)). The header is removed for requests coming from a configured production CDN ([Network profile](https://www.aem.live/docs/network-profile)); the Akamai setup includes a rule that removes `X-Robots-Tag` ([BYO CDN: Akamai setup](https://www.aem.live/docs/byo-cdn-akamai-setup)).
+
+So 69 is the ceiling while the site is served only from the platform domains. Behind the production CDN, with the site's own `robots.txt`, the SEO score is expected to reach about 100. A lower score on preview means another SEO audit is failing and should be checked.
