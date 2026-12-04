@@ -51,6 +51,8 @@
         "cards",
         "quick-access",
         "columns",
+        "product-selector",
+        "news-list",
         "fragment"
       ]
     }

@@ -16,6 +16,8 @@
       "cards",
       "quick-access",
       "columns",
+      "product-selector",
+      "news-list",
       "fragment"
     ]
   },
@@ -38,6 +40,12 @@
       "image",
       "button",
       "title"
+    ]
+  },
+  {
+    "id": "product-selector",
+    "components": [
+      "product-selector-item"
     ]
   },
   {

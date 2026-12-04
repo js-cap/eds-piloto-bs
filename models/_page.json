@@ -28,6 +28,14 @@
           "name": "breadcrumb",
           "label": "Exibir trilha de navegação",
           "description": "Mostra a trilha (Início > ... > página) abaixo do cabeçalho"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "category",
+          "multi": true,
+          "label": "Categorias (notícias)",
+          "description": "Categorias exibidas nos cards da lista de notícias"
         }
       ]
     }
