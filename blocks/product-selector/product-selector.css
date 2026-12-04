@@ -57,22 +57,31 @@
 }
 
 @media (width >= 900px) {
+  /* as on the current site: about 700-780px, left aligned, leaving the hero image in view */
   .product-selector .product-selector-box {
     display: flex;
-    align-items: flex-end;
-    gap: var(--space-l);
+    align-items: center;
+    gap: var(--space-m);
+    max-width: 780px;
     margin-top: calc(-1 * var(--space-xl));
-    padding: var(--space-m) var(--space-l);
+    padding: var(--space-m);
   }
 
   .product-selector .product-selector-title {
-    flex: 0 0 30%;
+    flex: 0 0 180px;
     margin: 0;
-    font-size: var(--heading-font-size-h3);
-    line-height: var(--heading-line-height-h3);
+    font-size: var(--heading-font-size-h5);
+    line-height: var(--heading-line-height-h5);
   }
 
+  .product-selector bsds-button {
+    min-width: 120px;
+  }
+
+  /* title and form split by a vertical divider */
   .product-selector .product-selector-form {
     flex: 1;
+    padding-left: var(--space-m);
+    border-left: 1px solid var(--bsds-color-border-divider, #e2e2e3);
   }
 }
