@@ -316,6 +316,7 @@ function buildMegamenu(links) {
       const title = el('p', 'header-megamenu-title');
       if (group.icon) title.append(decorativeIcon(group.icon, { color: 'primary' }));
       const label = group.href ? link(group) : el('span');
+      label.classList.add('header-megamenu-label');
       label.textContent = group.label;
       title.append(label);
       const g = el('div', 'header-megamenu-group');
@@ -351,6 +352,11 @@ function wireMegamenu(bar, pageHeader, links) {
   const panels = buildMegamenu(links);
   if (!panels.size) return;
   bar.append(...panels.values());
+  // BSDS adaptation (level 1): page dimmed under the open panel with bsds-backdrop
+  // (opacity and position set in header.css; a click on it closes the panel)
+  const backdrop = createBsds('bsds-backdrop', { visible: true, tappable: true });
+  backdrop.hidden = true;
+  bar.before(backdrop);
   const wide = window.matchMedia(WIDE_MENU);
   let openValue = null;
   // BSDS adaptation (level 1): top items without groups, rendered by the component as
@@ -376,9 +382,11 @@ function wireMegamenu(bar, pageHeader, links) {
     if (openValue) panels.get(openValue).hidden = true;
     openValue = value;
     if (value) panels.get(value).hidden = false;
+    backdrop.hidden = !value;
     render();
     if (value && byKeyboard) panels.get(value).querySelector('a')?.focus();
   };
+  backdrop.addEventListener('bsdsBackdropTap', () => setOpen(null));
   // the component's element of a top item, found by its label (the component is not changed)
   const itemElement = (value) => {
     const { label } = links.find((item) => item.value === value);

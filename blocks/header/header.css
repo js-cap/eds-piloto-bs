@@ -19,6 +19,23 @@ header .header .header-bar {
   transition: transform 0.25s ease;
 }
 
+/* red line at the bottom of the header, inside its height, as on the current site;
+   while a menu panel is open the line is at the bottom of the panel instead */
+header .header .header-bar::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background-color: var(--primary-color);
+  pointer-events: none;
+}
+
+header .header .header-bar:has(> .header-megamenu:not([hidden]))::after {
+  display: none;
+}
+
 /* only while hidden: a transform would make it the containing block of the fixed menu overlay */
 header .header .header-bar.header-bar-hidden {
   transform: translateY(-100%);
@@ -200,7 +217,8 @@ header .header .header-utilities {
  * as on the current site
  * BSDS adaptation (level 5): own panel on the tokens, opened by the bsds-page-header items
  */
-header .header .header-megamenu {
+header .header .header-megamenu,
+header .header bsds-backdrop[hidden] {
   display: none;
 }
 
@@ -218,66 +236,101 @@ header .header .header-megamenu {
     left: 0;
     max-height: calc(100vh - var(--nav-height) - var(--utilities-height));
     overflow-y: auto;
-    border-top: 1px solid var(--bsds-color-border-divider, #e2e2e3);
+    border-bottom: 4px solid var(--primary-color);
     background-color: var(--background-color);
-    box-shadow: 0 8px 16px rgb(0 0 0 / 12%);
+    box-shadow: 0 3px 6px rgb(0 0 0 / 16%);
   }
 
+  /* as on the current site: 4 columns of groups, 30px apart */
   header .header .header-megamenu-inner {
     max-width: var(--content-max-width);
     margin: 0 auto;
-    padding: var(--space-l) var(--space-m) var(--space-m);
+    padding: 0 var(--space-m) var(--space-l);
     columns: 4;
-    column-gap: var(--space-l);
+    column-gap: 30px;
   }
 
   header .header .header-megamenu-group {
     break-inside: avoid;
-    padding-bottom: var(--space-m);
   }
 
+  /* group title: icon (28px, primary) and text in the body weight */
   header .header .header-megamenu-title {
     display: flex;
     align-items: center;
     gap: var(--space-xs);
-    margin: 0 0 var(--space-xs);
-    font-family: var(--bold-font-family);
-    font-size: var(--body-font-size);
-    line-height: var(--body-line-height);
+    margin: 0;
+    padding-top: var(--space-m);
+    font-size: 1rem;
+    line-height: 1.75rem;
   }
 
   header .header .header-megamenu-title bsds-icon {
-    --icon-size: 24px;
+    --icon-size: 28px;
 
     flex: none;
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
   }
 
-  header .header .header-megamenu-title a,
-  header .header .header-megamenu-title span {
+  header .header .header-megamenu-label {
     color: var(--text-color);
     text-decoration: none;
+  }
+
+  header .header .header-megamenu-label:any-link:hover {
+    color: var(--primary-color);
   }
 
   header .header .header-megamenu-group ul {
     margin: 0;
-    padding: 0 0 0 calc(24px + var(--space-xs));
+    padding: 0;
     list-style: none;
   }
 
+  /* links: one per row with a divider; on hover a red bar grows over the divider */
   header .header .header-megamenu-group li a {
-    display: inline-block;
-    padding: 4px 0;
+    display: block;
+    position: relative;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--bsds-color-border-divider, #e2e2e3);
     color: var(--text-color);
-    font-size: var(--caption-font-size);
-    line-height: var(--caption-line-height);
+    font-size: 1rem;
+    line-height: 1.25rem;
     text-decoration: none;
   }
 
-  header .header .header-megamenu-title a:hover,
+  header .header .header-megamenu-group li a::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: var(--primary-color);
+    transition: width 0.3s ease;
+  }
+
   header .header .header-megamenu-group li a:hover {
-    color: var(--link-hover-color);
-    text-decoration: underline;
+    color: var(--primary-color);
+    font-family: var(--medium-font-family);
+  }
+
+  header .header .header-megamenu-group li a:hover::after {
+    width: 100%;
+  }
+
+  /* page dimmed under the open panel (bsds-backdrop), as on the current site */
+  header .header bsds-backdrop {
+    position: fixed;
+    z-index: 0;
+    opacity: 0.6;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  header .header .header-megamenu-group li a::after {
+    transition: none;
+  }
+}
+
