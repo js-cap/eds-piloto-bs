@@ -255,14 +255,16 @@ function buildUtilities(section) {
 const WIDE_MENU = '(width >= 993px)';
 
 /*
- * BSDS adaptation (level 5, registered exception): CSS adopted inside the shadow root
+ * BSDS adaptation (level 5): CSS adopted inside the shadow root
  * of each bsds-link-dropdown of the page header. Without a submenu (link mode, used to
  * open the block's panel) the component underlines the item label through an internal
  * rule and colors only the label of the active item, with no part or variable to
- * change either. The sheet removes the underline and colors the label and the arrow
- * of the item under the pointer or active (open) in the component's active color.
- * Depends on the internal class `bsds-has-empty-nav-list`, the `.link` label and the
- * `--color-link-active` variable: check them when updating the library.
+ * change either; the arrow size is also fixed internally (16px). The sheet removes the
+ * underline, colors the label and the arrow of the item under the pointer or active
+ * (open) in the component's active color and sets the arrow to 12px.
+ * Depends on the internal class `bsds-has-empty-nav-list`, the `.link` label, the
+ * `.button-inner bsds-icon` rule and the `--color-link-active` variable: check them
+ * when updating the library.
  */
 const itemSheet = new CSSStyleSheet();
 // same selector as the internal underline rule, adopted after it
@@ -270,6 +272,7 @@ itemSheet.replaceSync(`
   :host(.bsds-has-empty-nav-list) .link { text-decoration: none; }
   :host(.bsds-has-empty-nav-list:hover),
   :host(.bsds-has-empty-nav-list.bsds-link-active) { color: var(--color-link-active); }
+  :host(.bsds-has-empty-nav-list) .button-inner bsds-icon { font-size: 12px; }
 `);
 const styleItems = (pageHeader) => {
   pageHeader.shadowRoot?.querySelectorAll('bsds-link-dropdown').forEach((item) => {
@@ -358,7 +361,7 @@ function wireMegamenu(bar, pageHeader, links) {
     const { config, ...rest } = item;
     return {
       ...rest,
-      icon: openValue === item.value ? 'icon-seta-cima' : 'icon-seta-baixo',
+      icon: openValue === item.value ? 'icon-seta-cima-bold' : 'icon-seta-baixo-bold',
       active: openValue === item.value,
     };
   });
