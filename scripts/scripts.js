@@ -11,7 +11,7 @@ import {
   loadCSS,
   getMetadata,
 } from './aem.js';
-import { loadBsds, loadBsdsStyles } from './bsds.js';
+import { loadBsds, loadBsdsStyles, createBsds } from './bsds.js';
 
 /**
  * Moves all the attributes from a given elmenet to another given element.
@@ -128,12 +128,34 @@ export function decorateSectionHeadings(main) {
   });
 }
 
+// icons served from /icons in this repository; any other :name: is a BSDS icon
+const LOCAL_ICONS = ['search', 'logo-bradesco-seguros'];
+
+/**
+ * Decorates :name: icons (span.icon) that are BSDS icons as bsds-icon, so the
+ * default decoration does not request /icons/<name>.svg files that do not
+ * exist; local icons are left to it. The span keeps its icon-<name> class.
+ * @param {Element} main The container element
+ */
+// BSDS adaptation (level 1): authored icons rendered as bsds-icon
+export function decorateBsdsIcons(main) {
+  main.querySelectorAll('span.icon').forEach((span) => {
+    if (span.hasChildNodes()) return;
+    const name = [...span.classList].find((c) => c.startsWith('icon-'))?.substring(5);
+    if (!name || LOCAL_ICONS.includes(name)) return;
+    const icon = createBsds('bsds-icon', { icon: name.startsWith('icon-') ? name : `icon-${name}` });
+    icon.setAttribute('aria-hidden', 'true');
+    span.append(icon);
+  });
+}
+
 /**
  * Decorates the main element.
  * @param {Element} main The main element
  */
 // eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
+  decorateBsdsIcons(main);
   decorateIcons(main);
   buildAutoBlocks(main);
   decorateSections(main);
@@ -187,7 +209,7 @@ async function loadLazy(doc) {
   loadCSS(`${window.hlx.codeBasePath}/styles/lazy-styles.css`);
   loadFonts();
   // register the BSDS components used in default content (blocks load them on their own)
-  if (main.querySelector('bsds-section-heading')) loadBsds();
+  if (main.querySelector('bsds-section-heading, bsds-icon')) loadBsds();
 }
 
 /**

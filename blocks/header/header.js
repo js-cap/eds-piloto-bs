@@ -42,7 +42,7 @@ const decorativeIcon = (icon, props = {}) => {
 function itemLabel(li) {
   const a = li.querySelector(':scope > a, :scope > p > a');
   if (a) return a.textContent.trim();
-  // own text without the nested list (no clone: cloning would request its icon images)
+  // own text without the nested list
   return [...li.childNodes]
     .filter((n) => !(n.nodeType === Node.ELEMENT_NODE && /^(UL|OL)$/.test(n.nodeName)))
     .map((n) => n.textContent)
@@ -469,8 +469,7 @@ export default async function decorate(block) {
 
   const tools = buildTools(toolsSection);
   const links = parseMenu(nav?.querySelector('ul, ol'));
-  // icons are read from the :name: spans (BSDS icon names, not files in /icons):
-  // drop them before their images are requested
+  // icons are read from the :name: spans: drop them from the menu labels
   nav?.querySelectorAll('span.icon').forEach((span) => span.remove());
   const logo = buildLogo(brand);
   // BSDS adaptation (level 1): menu, groups and links as `links` (config/sub); overlay mobile menu
