@@ -1,7 +1,7 @@
 {
   "definitions": [
     {
-      "title": "Columns",
+      "title": "Colunas",
       "id": "columns",
       "plugins": {
         "xwalk": {
@@ -21,18 +21,34 @@
       "id": "columns",
       "fields": [
         {
+          "component": "select",
+          "name": "classes",
+          "label": "Variante",
+          "value": "",
+          "options": [
+            {
+              "name": "Texto e imagem",
+              "value": ""
+            },
+            {
+              "name": "Ícones (ícone, título e texto centralizados)",
+              "value": "icones"
+            }
+          ]
+        },
+        {
           "component": "text",
           "valueType": "number",
           "name": "columns",
           "value": "",
-          "label": "Columns"
+          "label": "Colunas"
         },
         {
           "component": "text",
           "valueType": "number",
           "name": "rows",
           "value": "",
-          "label": "Rows"
+          "label": "Linhas"
         }
       ]
     }

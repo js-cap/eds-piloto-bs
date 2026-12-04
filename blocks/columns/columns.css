@@ -1,33 +1,122 @@
+/*
+ * columns: layout on the BSDS tokens (no BSDS component)
+ * BSDS adaptation (level 4): block and styles of its own over the tokens
+ */
 .columns > div {
   display: flex;
   flex-direction: column;
+  gap: var(--space-m);
 }
 
-.columns img {
-  width: 100%;
+.columns > div + div {
+  margin-top: var(--space-l);
 }
 
 .columns > div > div {
   order: 1;
+  min-width: 0;
+}
+
+.columns > div > div > :first-child {
+  margin-top: 0;
+}
+
+.columns > div > div > :last-child {
+  margin-bottom: 0;
 }
 
 .columns > div > .columns-img-col {
   order: 0;
 }
 
+.columns img {
+  width: 100%;
+}
+
 .columns > div > .columns-img-col img {
   display: block;
 }
 
+.columns h3 {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--bold-font-family);
+  font-size: var(--heading-font-size-h4);
+  line-height: var(--heading-line-height-h4);
+}
+
+/* text and image: text in the body color, paragraphs spaced as in the current site */
+.columns p {
+  margin: 0 0 var(--space-s);
+}
+
+/* row of linked images (app store badges) */
+.columns p.columns-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  margin-top: var(--space-m);
+}
+
+.columns p.columns-badges a {
+  display: inline-flex;
+}
+
+.columns p.columns-badges img {
+  width: auto;
+  height: 40px;
+}
+
+/* icon variant: centered icon, title and text per column */
+.columns.icones {
+  padding-top: var(--space-m);
+}
+
+.columns.icones > div > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.columns.icones .columns-icon {
+  --icon-size: 48px;
+
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-s);
+}
+
+.columns.icones p {
+  margin: 0;
+}
+
+@media (width >= 600px) {
+  .columns.icones > div {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--space-l);
+  }
+
+  .columns.icones > div > div {
+    flex: 1;
+    max-width: 360px;
+  }
+}
+
 @media (width >= 900px) {
   .columns > div {
+    flex-direction: row;
     align-items: center;
-    flex-direction: unset;
-    gap: 24px;
+    gap: var(--space-xl);
   }
 
   .columns > div > div {
     flex: 1;
     order: unset;
+  }
+
+  .columns.icones > div {
+    align-items: flex-start;
   }
 }

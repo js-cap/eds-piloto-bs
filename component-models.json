@@ -27,6 +27,14 @@
         "name": "breadcrumb",
         "label": "Exibir trilha de navegação",
         "description": "Mostra a trilha (Início > ... > página) abaixo do cabeçalho"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "category",
+        "multi": true,
+        "label": "Categorias (notícias)",
+        "description": "Categorias exibidas nos cards da lista de notícias"
       }
     ]
   },
@@ -247,18 +255,34 @@
     "id": "columns",
     "fields": [
       {
+        "component": "select",
+        "name": "classes",
+        "label": "Variante",
+        "value": "",
+        "options": [
+          {
+            "name": "Texto e imagem",
+            "value": ""
+          },
+          {
+            "name": "Ícones (ícone, título e texto centralizados)",
+            "value": "icones"
+          }
+        ]
+      },
+      {
         "component": "text",
         "valueType": "number",
         "name": "columns",
         "value": "",
-        "label": "Columns"
+        "label": "Colunas"
       },
       {
         "component": "text",
         "valueType": "number",
         "name": "rows",
         "value": "",
-        "label": "Rows"
+        "label": "Linhas"
       }
     ]
   },
@@ -343,6 +367,69 @@
             "value": "secondary"
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "news-list",
+    "fields": [
+      {
+        "component": "aem-content",
+        "name": "folder",
+        "label": "Pasta de origem",
+        "description": "Pasta das notícias; o bloco lista as páginas mais recentes dela"
+      },
+      {
+        "component": "number",
+        "valueType": "number",
+        "name": "count",
+        "label": "Quantidade de notícias",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "id": "product-selector",
+    "fields": [
+      {
+        "component": "richtext",
+        "name": "title",
+        "value": "",
+        "label": "Título",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Rótulo do seletor"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "placeholder",
+        "label": "Texto antes da escolha"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "submitLabel",
+        "label": "Rótulo do botão"
+      }
+    ]
+  },
+  {
+    "id": "product-selector-item",
+    "fields": [
+      {
+        "component": "text",
+        "name": "linkText",
+        "label": "Produto"
+      },
+      {
+        "component": "aem-content",
+        "name": "link",
+        "label": "Endereço da simulação"
       }
     ]
   },

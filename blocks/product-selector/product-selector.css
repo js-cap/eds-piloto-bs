@@ -1,0 +1,78 @@
+/*
+ * product selector: white box with title, bsds-select and bsds-button;
+ * from 900px it overlaps the bottom of the hero above it
+ * BSDS adaptation (level 3): box layout on the tokens around the components
+ */
+.product-selector-container .product-selector-wrapper {
+  position: relative;
+  z-index: 1;
+}
+
+.product-selector .product-selector-box {
+  margin-top: var(--space-m);
+  border-radius: var(--radius-s);
+  padding: var(--space-m) var(--space-s);
+  background-color: var(--background-color);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+}
+
+.product-selector .product-selector-title {
+  margin: 0 0 var(--space-s);
+  font-family: var(--light-font-family);
+  font-size: var(--heading-font-size-h4);
+  line-height: var(--heading-line-height-h4);
+}
+
+.product-selector .product-selector-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+/* before the components are defined: their heights (no CLS) */
+.product-selector bsds-select {
+  display: block;
+  min-height: 76px;
+}
+
+.product-selector bsds-button {
+  display: block;
+  min-height: 48px;
+}
+
+@media (width >= 600px) {
+  .product-selector .product-selector-form {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .product-selector bsds-select {
+    flex: 1;
+  }
+
+  .product-selector bsds-button {
+    flex: none;
+    min-width: 160px;
+  }
+}
+
+@media (width >= 900px) {
+  .product-selector .product-selector-box {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-l);
+    margin-top: calc(-1 * var(--space-xl));
+    padding: var(--space-m) var(--space-l);
+  }
+
+  .product-selector .product-selector-title {
+    flex: 0 0 30%;
+    margin: 0;
+    font-size: var(--heading-font-size-h3);
+    line-height: var(--heading-line-height-h3);
+  }
+
+  .product-selector .product-selector-form {
+    flex: 1;
+  }
+}
