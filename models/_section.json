@@ -53,6 +53,7 @@
         "columns",
         "product-selector",
         "news-list",
+        "header-tools",
         "fragment"
       ]
     }

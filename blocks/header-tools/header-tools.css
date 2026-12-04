@@ -1,0 +1,15 @@
+/* header tools: preview of the header actions on the /nav page (the header reads its markup) */
+.header-tools .header-tools-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.header-tools .header-tools-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}

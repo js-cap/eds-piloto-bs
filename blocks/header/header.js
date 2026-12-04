@@ -6,17 +6,20 @@ import { loadBsds, createBsds, socialIcon } from '../../scripts/bsds.js';
 
 /*
  * Header block: bsds-page-header built from the navigation fragment (/nav).
- * Fragment sections, in order:
- *   1. brand: a link to the home page, optionally with the logo image
- *   2. sections: a list; an item with a nested list opens a menu, and an item
- *      of that list with its own nested list is a group of links; a group
- *      label may start with an icon (:produto-generico-saude:). From 993px the
- *      menu opens as a panel with the groups in columns; below it, as the
- *      component's overlay with the groups as accordions
- *   3. tools: links to external applications (search, login), each in its
- *      own paragraph or list item; an icon may be set with :icon-name:
- *   4. utilities (optional): the top bar, a list of links (an item with a
- *      nested list opens a menu) and social network links
+ * Fragment sections:
+ *   - brand (first section): a link to the home page, optionally with the logo image
+ *   - menu: one "Menu do cabeçalho" section per top item (label in the section
+ *     metadata), with a header-menu-group block per group (title, optional
+ *     link, icon and links). From 993px the menu opens as a panel with the
+ *     groups in columns; below it, as the component's overlay with the groups
+ *     as accordions
+ *   - tools: a header-tools block, links to external applications (search,
+ *     login) with label, link and icon
+ *   - utilities (optional, last section): the top bar, a list of links (an
+ *     item with a nested list opens a menu) and social network links
+ * Legacy /nav (still read): brand, menu as a nested list (a group label may
+ * start with :icon-name:), tools as links with :icon-name:, utilities, in this
+ * order.
  * Search and login are plain links: no application state lives in the page.
  */
 
@@ -122,6 +125,32 @@ export function parseMenu(list, prefix = 'nav') {
 }
 
 /**
+ * Converts the "Menu do cabeçalho" sections of the /nav page (one per top
+ * item, label in the section metadata, groups as header-menu-group blocks)
+ * into the `links` property of bsds-page-header, as parseMenu does for the
+ * legacy nested list.
+ * @param {Element[]} sections the menu sections
+ * @returns {object[]}
+ */
+function readMenuSections(sections) {
+  return sections.map((section, i) => ({
+    label: section.dataset.label || '',
+    value: `nav-${i}`,
+    config: [...section.querySelectorAll('.header-menu-group')].map((group, j) => {
+      const title = group.querySelector('.header-menu-group-title');
+      const a = title?.querySelector('a');
+      const item = { label: title?.textContent.trim() || '', value: `nav-${i}-${j}`, isBold: true };
+      if (a) item.href = a.href;
+      if (title?.dataset.icon) item.icon = title.dataset.icon;
+      item.sub = [...group.querySelectorAll('.header-menu-group-links a')].map((link, k) => ({
+        label: link.textContent.trim(), value: `nav-${i}-${j}-${k}`, href: link.href,
+      }));
+      return item;
+    }),
+  }));
+}
+
+/**
  * Builds the logo property from the brand section.
  * @param {Element} section the brand section
  * @returns {object}
@@ -161,26 +190,50 @@ function buildSlottedLogo(logo) {
 }
 
 /**
- * Builds the tool links (search, login) slotted into the header actions.
+ * Tool links from the legacy tools section: links with a :name: icon.
  * @param {Element} section the tools section
+ * @returns {object[]} items with href, target, label and icon
+ */
+function legacyTools(section) {
+  return [...(section?.querySelectorAll('a') || [])].map((a) => {
+    const iconSpan = a.querySelector('span.icon');
+    const icon = iconName(iconSpan);
+    iconSpan?.remove();
+    return {
+      href: a.href, target: a.target, label: a.textContent.trim(), icon,
+    };
+  });
+}
+
+/**
+ * Tool links from the header-tools block (blocks/header-tools).
+ * @param {Element} section the section holding the block
+ * @returns {object[]} items with href, target, label and icon
+ */
+function blockTools(section) {
+  return [...(section?.querySelectorAll('.header-tools-list a') || [])].map((a) => ({
+    href: a.href, target: a.target, label: a.textContent.trim(), icon: a.dataset.icon,
+  }));
+}
+
+/**
+ * Builds the tool links (search, login) slotted into the header actions.
+ * @param {object[]} items the tool links
  * @returns {HTMLElement|null}
  */
-function buildTools(section) {
-  const links = [...(section?.querySelectorAll('a') || [])];
-  if (!links.length) return null;
+function buildTools(items) {
+  if (!items.length) return null;
   const tools = document.createElement('div');
   tools.className = 'header-tools';
   // BSDS adaptation (level 3): search and login as labelled links in the `buttons` slot
   tools.slot = 'buttons';
-  links.forEach((a) => {
-    const iconSpan = a.querySelector('span.icon');
-    const icon = iconName(iconSpan);
-    iconSpan?.remove();
-    const label = a.textContent.trim();
+  items.forEach(({
+    href, target, label, icon,
+  }) => {
     const link = document.createElement('a');
     link.className = 'header-tool';
-    link.href = a.href;
-    if (a.target) link.target = a.target;
+    link.href = href;
+    if (target) link.target = target;
     if (icon) {
       link.dataset.icon = icon;
       link.append(decorativeIcon(icon));
@@ -465,12 +518,30 @@ export default async function decorate(block) {
   if (!fragment) return;
 
   const sections = [...fragment.querySelectorAll(':scope > .section')];
-  const [brand, nav, toolsSection, utilitiesSection] = sections;
-
-  const tools = buildTools(toolsSection);
-  const links = parseMenu(nav?.querySelector('ul, ol'));
-  // icons are read from the :name: spans: drop them from the menu labels
-  nav?.querySelectorAll('span.icon').forEach((span) => span.remove());
+  let brand;
+  let utilitiesSection;
+  let links;
+  let tools;
+  const menuSections = sections.filter((section) => section.querySelector('.header-menu-group'));
+  if (menuSections.length) {
+    // the menu as "Menu do cabeçalho" sections and the tools as a header-tools block;
+    // of the other sections, the first is the brand and the last the utilities bar
+    links = readMenuSections(menuSections);
+    const toolsSection = sections.find((section) => section.querySelector('.header-tools-list'));
+    tools = buildTools(blockTools(toolsSection));
+    const others = sections.filter((s) => !menuSections.includes(s) && s !== toolsSection);
+    [brand] = others;
+    utilitiesSection = others.length > 1 ? others.at(-1) : undefined;
+  } else {
+    // legacy /nav: brand, menu as a nested list, tools, utilities, in this order
+    const [brandSection, nav, toolsSection, utilities] = sections;
+    brand = brandSection;
+    utilitiesSection = utilities;
+    tools = buildTools(legacyTools(toolsSection));
+    links = parseMenu(nav?.querySelector('ul, ol'));
+    // icons are read from the :name: spans: drop them from the menu labels
+    nav?.querySelectorAll('span.icon').forEach((span) => span.remove());
+  }
   const logo = buildLogo(brand);
   // BSDS adaptation (level 1): menu, groups and links as `links` (config/sub); overlay mobile menu
   const header = createBsds('bsds-page-header', {

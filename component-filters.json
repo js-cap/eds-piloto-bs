@@ -2,7 +2,8 @@
   {
     "id": "main",
     "components": [
-      "section"
+      "section",
+      "header-menu"
     ]
   },
   {
@@ -18,7 +19,14 @@
       "columns",
       "product-selector",
       "news-list",
+      "header-tools",
       "fragment"
+    ]
+  },
+  {
+    "id": "header-menu",
+    "components": [
+      "header-menu-group"
     ]
   },
   {
@@ -40,6 +48,18 @@
       "image",
       "button",
       "title"
+    ]
+  },
+  {
+    "id": "header-menu-group",
+    "components": [
+      "header-menu-link"
+    ]
+  },
+  {
+    "id": "header-tools",
+    "components": [
+      "header-tool"
     ]
   },
   {

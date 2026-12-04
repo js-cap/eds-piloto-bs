@@ -1,0 +1,42 @@
+{
+  "definitions": [
+    {
+      "title": "Menu do cabeçalho",
+      "id": "header-menu",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/section/v1/section",
+            "template": {
+              "name": "Menu do cabeçalho",
+              "model": "header-menu",
+              "filter": "header-menu"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "header-menu",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "label",
+          "label": "Rótulo do menu",
+          "description": "Item do menu principal, por exemplo Produtos e serviços"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "header-menu",
+      "components": [
+        "header-menu-group"
+      ]
+    }
+  ]
+}

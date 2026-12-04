@@ -164,6 +164,18 @@
     ]
   },
   {
+    "id": "header-menu",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Rótulo do menu",
+        "description": "Item do menu principal, por exemplo Produtos e serviços"
+      }
+    ]
+  },
+  {
     "id": "cards",
     "fields": [
       {
@@ -300,6 +312,198 @@
         "component": "aem-content",
         "name": "reference",
         "label": "Reference"
+      }
+    ]
+  },
+  {
+    "id": "header-menu-group",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "title",
+        "label": "Título do grupo"
+      },
+      {
+        "component": "aem-content",
+        "name": "link",
+        "label": "Link do título",
+        "description": "Opcional: página aberta pelo título do grupo"
+      },
+      {
+        "component": "select",
+        "name": "icon",
+        "label": "Ícone",
+        "value": "",
+        "options": [
+          {
+            "name": "Sem ícone",
+            "value": ""
+          },
+          {
+            "name": "Serviços digitais",
+            "value": "icon-nav-web-access"
+          },
+          {
+            "name": "Previdência",
+            "value": "icon-produto-generico-previdencia"
+          },
+          {
+            "name": "Empresarial / patrimonial",
+            "value": "icon-empresarial-escritorios"
+          },
+          {
+            "name": "Condomínio",
+            "value": "icon-residencial-condominio"
+          },
+          {
+            "name": "Saúde",
+            "value": "icon-produto-generico-saude"
+          },
+          {
+            "name": "Vida",
+            "value": "icon-produto-generico-vida"
+          },
+          {
+            "name": "Proteção / outros seguros",
+            "value": "icon-seguro-protecao"
+          },
+          {
+            "name": "Dental",
+            "value": "icon-produto-generico-dental"
+          },
+          {
+            "name": "Viagem",
+            "value": "icon-info-aviao"
+          },
+          {
+            "name": "Capitalização",
+            "value": "icon-produto-generico-capitalizacao"
+          },
+          {
+            "name": "Auto",
+            "value": "icon-produto-generico-auto"
+          },
+          {
+            "name": "Residencial",
+            "value": "icon-produto-generico-residencial"
+          },
+          {
+            "name": "Demais serviços",
+            "value": "icon-nav-selecionar"
+          },
+          {
+            "name": "Institucional",
+            "value": "icon-info-apresentacao"
+          },
+          {
+            "name": "Programas / família",
+            "value": "icon-info-familiar"
+          },
+          {
+            "name": "Iniciativas / serviços",
+            "value": "icon-vb-servicos"
+          },
+          {
+            "name": "Benefícios e vantagens",
+            "value": "icon-vb-beneficios"
+          },
+          {
+            "name": "Canais digitais",
+            "value": "icon-atend-celular"
+          },
+          {
+            "name": "Corretor",
+            "value": "icon-dados-corretores"
+          },
+          {
+            "name": "Central de atendimento",
+            "value": "icon-atend-telefone"
+          },
+          {
+            "name": "Atendimento",
+            "value": "icon-atend-call-center"
+          },
+          {
+            "name": "Chat",
+            "value": "icon-atend-chat-online"
+          },
+          {
+            "name": "Sucursais",
+            "value": "icon-info-localizar-sucursal"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "header-menu-link",
+    "fields": [
+      {
+        "component": "text",
+        "name": "linkText",
+        "label": "Rótulo"
+      },
+      {
+        "component": "aem-content",
+        "name": "link",
+        "label": "Link"
+      }
+    ]
+  },
+  {
+    "id": "header-tool",
+    "fields": [
+      {
+        "component": "text",
+        "name": "linkText",
+        "label": "Rótulo"
+      },
+      {
+        "component": "aem-content",
+        "name": "link",
+        "label": "Link",
+        "description": "Endereço da aplicação, por exemplo a busca ou o login"
+      },
+      {
+        "component": "select",
+        "name": "icon",
+        "label": "Ícone",
+        "value": "",
+        "options": [
+          {
+            "name": "Sem ícone",
+            "value": ""
+          },
+          {
+            "name": "Buscar",
+            "value": "icon-nav-busca"
+          },
+          {
+            "name": "Login / usuário",
+            "value": "icon-dados-usuario"
+          },
+          {
+            "name": "Atendimento",
+            "value": "icon-atend-call-center"
+          },
+          {
+            "name": "Chat",
+            "value": "icon-atend-chat-online"
+          },
+          {
+            "name": "WhatsApp",
+            "value": "icon-redes-whatsapp"
+          },
+          {
+            "name": "Sucursais",
+            "value": "icon-info-localizar-sucursal"
+          },
+          {
+            "name": "Início",
+            "value": "icon-nav-home"
+          }
+        ]
       }
     ]
   },

@@ -1,0 +1,49 @@
+/* header menu group: preview of a menu group on the /nav page (the header reads its markup) */
+.header-menu-group {
+  border: 1px solid var(--bsds-color-border-divider, #e2e2e3);
+  border-radius: var(--radius-s);
+  padding: var(--space-s);
+}
+
+.header-menu-group .header-menu-group-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-xs);
+  font-family: var(--bold-font-family);
+}
+
+.header-menu-group .header-menu-group-title bsds-icon {
+  --icon-size: 24px;
+
+  flex: none;
+}
+
+.header-menu-group .header-menu-group-links {
+  margin: 0;
+  padding-left: calc(24px + var(--space-xs));
+  list-style: none;
+}
+
+/* on the /nav page: the groups of each menu section in a grid, under the menu label */
+main .section:has(> .header-menu-group-wrapper) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-s);
+  max-width: var(--content-max-width);
+  margin: var(--space-l) auto;
+  padding: 0 var(--space-m);
+}
+
+main .section:has(> .header-menu-group-wrapper) > div {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+main .section[data-label]:has(> .header-menu-group-wrapper)::before {
+  content: attr(data-label);
+  grid-column: 1 / -1;
+  font-size: var(--heading-font-size-h3);
+  line-height: var(--heading-line-height-h3);
+}

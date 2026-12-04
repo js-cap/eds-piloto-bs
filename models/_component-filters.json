@@ -2,11 +2,15 @@
   {
     "id": "main",
     "components": [
-      "section"
+      "section",
+      "header-menu"
     ]
   },
   {
     "...": "./_section.json#/filters"
+  },
+  {
+    "...": "./_header-menu.json#/filters"
   },
   {
     "...": "../blocks/*/_*.json#/filters"

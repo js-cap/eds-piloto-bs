@@ -1,0 +1,100 @@
+{
+  "definitions": [
+    {
+      "title": "Atalhos do cabeçalho",
+      "id": "header-tools",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Header Tools",
+              "filter": "header-tools"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Atalho",
+      "id": "header-tool",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Header Tool",
+              "model": "header-tool"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "header-tool",
+      "fields": [
+        {
+          "component": "text",
+          "name": "linkText",
+          "label": "Rótulo"
+        },
+        {
+          "component": "aem-content",
+          "name": "link",
+          "label": "Link",
+          "description": "Endereço da aplicação, por exemplo a busca ou o login"
+        },
+        {
+          "component": "select",
+          "name": "icon",
+          "label": "Ícone",
+          "value": "",
+          "options": [
+            {
+              "name": "Sem ícone",
+              "value": ""
+            },
+            {
+              "name": "Buscar",
+              "value": "icon-nav-busca"
+            },
+            {
+              "name": "Login / usuário",
+              "value": "icon-dados-usuario"
+            },
+            {
+              "name": "Atendimento",
+              "value": "icon-atend-call-center"
+            },
+            {
+              "name": "Chat",
+              "value": "icon-atend-chat-online"
+            },
+            {
+              "name": "WhatsApp",
+              "value": "icon-redes-whatsapp"
+            },
+            {
+              "name": "Sucursais",
+              "value": "icon-info-localizar-sucursal"
+            },
+            {
+              "name": "Início",
+              "value": "icon-nav-home"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "header-tools",
+      "components": [
+        "header-tool"
+      ]
+    }
+  ]
+}
