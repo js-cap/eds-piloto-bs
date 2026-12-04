@@ -22,3 +22,14 @@
     min-height: 382px;
   }
 }
+
+/* a secondary hero further down the page: full-bleed, right after the previous section */
+main > .section.hero-container:not(:first-of-type) {
+  margin-top: 0;
+}
+
+/* its title is an h2 (one h1 per page), shown at the h1 scale as on the current site */
+.hero bsds-grid > h2 {
+  font-size: var(--heading-font-size-h1);
+  line-height: var(--heading-line-height-h1);
+}

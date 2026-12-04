@@ -49,11 +49,15 @@ export default async function decorate(block) {
     imageSrcTablet: imageUrl(tablet || desktop, WIDTHS.tablet),
     imageSrcMobile: imageUrl(mobile || tablet || desktop, WIDTHS.mobile),
   };
-  const width = window.innerWidth;
-  // the component's breakpoints: mobile below 768px, tablet below 992px
-  if (width < 768) preloadImage(sources.imageSrcMobile);
-  else if (width < 992) preloadImage(sources.imageSrcTablet);
-  else preloadImage(sources.imageSrcDesktop);
+  // preload only for a hero in the first section (the LCP candidate);
+  // a secondary hero further down the page loads with its section
+  if (block.closest('.section') === document.querySelector('main .section')) {
+    const width = window.innerWidth;
+    // the component's breakpoints: mobile below 768px, tablet below 992px
+    if (width < 768) preloadImage(sources.imageSrcMobile);
+    else if (width < 992) preloadImage(sources.imageSrcTablet);
+    else preloadImage(sources.imageSrcDesktop);
+  }
 
   // BSDS adaptation (level 1): images per width and alt text as bsds-banner properties
   const banner = createBsds('bsds-banner', { ...sources, imageAlt: desktop?.alt || '' });
