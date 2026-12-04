@@ -29,6 +29,13 @@
         "description": "Mostra a trilha (Início > ... > página) abaixo do cabeçalho"
       },
       {
+        "component": "date-time",
+        "valueType": "date",
+        "name": "publication-date",
+        "label": "Data da notícia",
+        "description": "Data exibida nos cards da lista de notícias; sem ela, vale a data de publicação da página"
+      },
+      {
         "component": "text",
         "valueType": "string",
         "name": "category",
