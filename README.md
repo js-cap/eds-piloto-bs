@@ -1,5 +1,6 @@
-# Your Project's Title...
-Your project's description...
+# EDS pilot — Bradesco Seguros institutional portal
+
+Pilot of the Bradesco Seguros institutional portal (home and Seguro Patrimonial pages) on Edge Delivery Services with AEM authoring (Universal Editor), based on [aem-boilerplate-xwalk](https://github.com/adobe-rnd/aem-boilerplate-xwalk). Blocks render the components of the BS Design System library (BSDS Lib Component), loaded from the `vendor` branch (`scripts/bsds.js`); where the library has no component, blocks are styled on its tokens.
 
 ## Environments
 - Preview: https://main--eds-piloto-bs--js-cap.aem.page/
