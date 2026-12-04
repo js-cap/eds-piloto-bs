@@ -22,7 +22,7 @@ function decorateIcon(col) {
   const p = [...col.querySelectorAll(':scope > p')]
     .find((el) => !el.children.length && ICON_NAME.test(el.textContent.trim()));
   if (!p) return false;
-  // BSDS adaptation (level 4): column icon as bsds-icon in the primary color, in a layout on tokens
+  // BSDS adaptation (level 5): column icon as bsds-icon in the primary color, in a layout on tokens
   const icon = createBsds('bsds-icon', { icon: p.textContent.trim(), color: 'primary' });
   icon.setAttribute('aria-hidden', 'true');
   icon.className = 'columns-icon';

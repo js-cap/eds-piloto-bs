@@ -201,7 +201,7 @@ function buildTools(section) {
  * @returns {HTMLElement}
  */
 function buildUtilities(section) {
-  // BSDS adaptation (level 4): utilities bar has no BSDS component; own markup on tokens,
+  // BSDS adaptation (level 5): utilities bar has no BSDS component; own markup on tokens,
   // with bsds-link-dropdown (menus) and bsds-icon (social networks) configured inside (level 1)
   const bar = document.createElement('div');
   bar.className = 'header-utilities';
@@ -255,7 +255,7 @@ function buildUtilities(section) {
 const WIDE_MENU = '(width >= 993px)';
 
 /*
- * BSDS adaptation (level 5): CSS adopted inside the shadow root
+ * BSDS adaptation (level 4): CSS adopted inside the shadow root
  * of each bsds-link-dropdown of the page header. Without a submenu (link mode, used to
  * open the block's panel) the component underlines the item label through an internal
  * rule and colors only the label of the active item, with no part or variable to
@@ -290,7 +290,7 @@ const styleItems = (pageHeader) => {
  * @returns {Map<string, HTMLElement>} panels by top item value
  */
 function buildMegamenu(links) {
-  // BSDS adaptation (level 4): wide menu panel of the current site, own markup on
+  // BSDS adaptation (level 5): wide menu panel of the current site, own markup on
   // tokens, with bsds-icon configured inside (level 1); bsds-page-header renders
   // only a single-column dropdown with groups as accordions
   const el = (tag, className) => {
@@ -355,7 +355,7 @@ function wireMegamenu(bar, pageHeader, links) {
   let openValue = null;
   // BSDS adaptation (level 1): top items without groups, rendered by the component as
   // buttons, with a down (or up, when open) arrow as the item icon; the open item is
-  // `active` (its red color, also on hover, comes from the level 5 sheet)
+  // `active` (its red color, also on hover, comes from the level 4 sheet)
   const desktopLinks = () => links.map((item) => {
     if (!panels.has(item.value)) return item;
     const { config, ...rest } = item;

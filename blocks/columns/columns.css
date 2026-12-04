@@ -1,6 +1,6 @@
 /*
  * columns: layout on the BSDS tokens (no BSDS component)
- * BSDS adaptation (level 4): block and styles of its own over the tokens
+ * BSDS adaptation (level 5): block and styles of its own over the tokens
  */
 .columns > div {
   display: flex;

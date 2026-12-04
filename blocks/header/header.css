@@ -198,7 +198,7 @@ header .header .header-utilities {
 /*
  * Desktop menu panel (from 993px): groups in columns with icon, title and links,
  * as on the current site
- * BSDS adaptation (level 4): own panel on the tokens, opened by the bsds-page-header items
+ * BSDS adaptation (level 5): own panel on the tokens, opened by the bsds-page-header items
  */
 header .header .header-megamenu {
   display: none;

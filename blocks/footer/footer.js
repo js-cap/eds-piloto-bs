@@ -45,7 +45,7 @@ function plainLinks(el) {
  */
 const unwrapHeading = (el) => (el.localName === 'bsds-section-heading' ? el.firstElementChild : el);
 
-// BSDS adaptation (level 4): institutional info has no BSDS component; own markup on tokens
+// BSDS adaptation (level 5): institutional info has no BSDS component; own markup on tokens
 function buildInfo(section) {
   const info = document.createElement('div');
   info.className = 'footer-info';
@@ -59,7 +59,7 @@ function buildInfo(section) {
   return info.children.length ? info : null;
 }
 
-// BSDS adaptation (level 4): link columns have no BSDS component; own markup on tokens
+// BSDS adaptation (level 5): link columns have no BSDS component; own markup on tokens
 // (accordion below 900px)
 function buildLinks(section) {
   const nav = document.createElement('nav');
@@ -129,7 +129,7 @@ function buildBottom(section) {
   return footer;
 }
 
-// BSDS adaptation (level 4): back-to-top link has no BSDS component; own link with bsds-icon
+// BSDS adaptation (level 5): back-to-top link has no BSDS component; own link with bsds-icon
 function buildBackToTop() {
   const wrapper = document.createElement('div');
   wrapper.className = 'footer-top-link';
